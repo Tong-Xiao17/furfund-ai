@@ -118,6 +118,34 @@ estimated under **US$5 per 1,000 active users per month**, excluding
 payment processing fees, so margins stay healthy even for small
 shelters and the system qualifies as budget deployment.
 
+## Pilot plan: validating what public data cannot
+
+**No pilot shelter has been recruited yet** — this is a plan, not a
+partnership. We will recruit 3–5 small-to-mid shelters/rescuer networks
+(20–200 animals, online campaigns, ≥5,000 pooled campaign visitors per
+month) via warm introductions, direct outreach with a one-page brief,
+and a public call on the demo page. Pilots get free use, weekly plain-
+language reports, full data export, and 7-day exit; we ask for consent
+to A/B test asks and match rankings plus aggregated outcome data under
+a written data-sharing agreement. Donors/adopters can opt out of
+personalisation; we collect session features and aggregated outcomes
+only, never payment details, and never scrape any platform.
+
+Two pre-registered randomised tests (α = 0.05, power 0.80): (1)
+personalised vs generic ask — primary metric incremental net funds per
+1,000 visitors after fees, with a fairness guardrail that the share to
+senior/medical/long-stay animals must not fall. Honest power: at 2%
+baseline conversion, a 10% relative lift needs ≈80,600 sessions/arm,
+so the pilot pools shelters over ~8 weeks and is powered for large
+effects; wide confidence intervals will be reported as such, not spun.
+(2) ranked matches with reasons vs default order — primary metrics
+inquiry-to-meet rate (≈1,770 profiles/arm to detect 10% → 13%) and
+30/90-day return rate as a longer-horizon safety metric. Scale only if
+net funds improve with CI excluding zero and fairness holds; stop if
+treatment cuts funds, raises returns, or shifts money from
+hard-to-place animals. Full plan: `docs/pilot-recruitment-plan.md` in
+the repo.
+
 ## Limitations and next steps
 
 This is a prototype. Real-data validation covers long-stay targeting
@@ -127,8 +155,7 @@ identity verification and payment compliance must be solved with a
 licensed provider before real money moves; and matching quality depends
 on shelters keeping animal profiles accurate. Next steps, in order:
 (1) record the 3-minute walkthrough and submit; (2) recruit pilot
-shelters for consented data collection; (3) run the first A/B test of
-personalised versus generic asks; (4) add calibration, drift, and
-fairness monitoring before scaling. FurFund AI's bet is simple: shelters
-do not need louder asks — they need the right ask, to the right person,
-for the right animal.
+shelters per the plan above; (3) run the A/B tests; (4) add
+calibration, drift, and fairness monitoring before scaling. FurFund
+AI's bet is simple: shelters do not need louder asks — they need the
+right ask, to the right person, for the right animal.
