@@ -65,3 +65,8 @@
 - 誠實範圍：驗證募款 targeting 與動物端 adoptability prior；捐款轉換與領養者媒合仍需試點第一方資料＋A/B test。
 - Writeup 定稿 docs/writeup-final.md（1,112 字）；影片腳本 docs/video-script-3min.md（螢幕錄影＋旁白，AI 生成預設 0 支）。
 - 身分驗證已完成；公開 demo/repo/notebook 已發布。
+
+## 2026-12-24 補強：試點招募計畫＋demo 媒合強化
+- 新增 docs/pilot-recruitment-plan.md：3–5 家小型收容所招募管道與條件、捐款轉換與媒合相容性 A/B test 設計與樣本數估計（2% 轉換偵測 10% 相對提升需約 80,600/組，誠實標示試點僅能偵測大效果）、倫理與資料同意、成功門檻與停止規則。誠實標示尚未招募到試點。
+- Writeup 定稿加入試點計畫段（1,351 字，未逾 1,500 上限）。
+- demo 媒合流程強化：評審可輸入過敏/住家/活動量/經驗/獨處時數/親人/美容/偏好年齡/醫療照護，硬性排除附原因、排名附理由與下一步（預約見面/贊助），含三組範例情境；JS 權重與 ml/match_model.json 一致，本機驗證排名與 Python 版相同。
