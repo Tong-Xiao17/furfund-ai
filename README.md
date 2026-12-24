@@ -59,3 +59,9 @@
 - 新增 docs/writeup-draft.md：英文正式草稿，正文約 866 字（上限 1,500，留空間給部署與影片連結），含問題、雙引擎產品、合成資料模型指標（募款 AUC 0.7276、媒合 AUC 0.6211，明確標示僅驗證管線非真實提升）、影響與單位經濟、限制與下一步。
 - tests/test_api.py 與 tests/test_match.py 本輪重跑皆通過，指標與先前一致。
 - 尚未完成不變：公開部署、公開 Notebook/GitHub、封面截圖、3 分鐘影片、Kaggle 身分驗證（Rosana 本人）、真實合規資料校準。未正式提交、未付款、未抓取 PetFinder.my。
+
+## 2026-12-24 拉品質：真實資料驗證＋Writeup 定稿
+- 真實資料：PetFinder.my mini 歷史資料 11,537 筆（主辦方授權、規則允許歷史資料集）長住風險 AUC 0.683（規則 baseline 0.582）；Austin 收容所公開資料 42,196 筆領養預測 AUC 0.773。5-fold CV、子群分析見 ml/real_data_metrics.json，程式 ml/real_data_validation.py。
+- 誠實範圍：驗證募款 targeting 與動物端 adoptability prior；捐款轉換與領養者媒合仍需試點第一方資料＋A/B test。
+- Writeup 定稿 docs/writeup-final.md（1,112 字）；影片腳本 docs/video-script-3min.md（螢幕錄影＋旁白，AI 生成預設 0 支）。
+- 身分驗證已完成；公開 demo/repo/notebook 已發布。
