@@ -1,0 +1,187 @@
+{
+  "petfinder_longstay_risk": {
+    "dataset": "PetFinder.my mini (historical, organizer-permitted)",
+    "n": 11537,
+    "target": "AdoptionSpeed>=3 (adopted after 30d or never)",
+    "cv_fold_aucs": [
+      0.7145,
+      0.6682,
+      0.6714,
+      0.6755,
+      0.6882
+    ],
+    "model_oof": {
+      "auc": 0.683,
+      "log_loss": 0.6415,
+      "brier": 0.2251,
+      "top_decile_lift": 1.62,
+      "positive_rate": 0.4874
+    },
+    "component_aucs": {
+      "logreg_auc": 0.6733,
+      "gbm_auc": 0.6761
+    },
+    "baseline_prevalence_log_loss": 0.6928,
+    "rule_baseline_auc": 0.5821,
+    "subgroups": {
+      "dog": {
+        "n": 6601,
+        "positive_rate": 0.527,
+        "auc": 0.6807
+      },
+      "cat": {
+        "n": 4936,
+        "positive_rate": 0.4344,
+        "auc": 0.6751
+      },
+      "senior_age>60m": {
+        "n": 359,
+        "positive_rate": 0.585,
+        "auc": 0.6885
+      },
+      "young_age<=6m": {
+        "n": 7369,
+        "positive_rate": 0.4215,
+        "auc": 0.6429
+      },
+      "black_coat": {
+        "n": 5241,
+        "positive_rate": 0.4875,
+        "auc": 0.6735
+      },
+      "fee_free": {
+        "n": 9572,
+        "positive_rate": 0.485,
+        "auc": 0.6799
+      }
+    },
+    "features": [
+      "age_months_log",
+      "fee_log",
+      "photo_amt",
+      "desc_words_log",
+      "desc_has_exclaim",
+      "is_dog",
+      "is_male",
+      "vaccinated_yes",
+      "sterilized_yes",
+      "healthy",
+      "size_large",
+      "fur_long",
+      "color_black",
+      "breed_mixed",
+      "age_x_dog",
+      "photo_x_desc",
+      "Breed1=Mixed Breed",
+      "Breed1=Domestic Short Hair",
+      "Breed1=Domestic Medium Hair",
+      "Breed1=Tabby",
+      "Breed1=Domestic Long Hair",
+      "Breed1=Siamese",
+      "Breed1=Shih Tzu",
+      "Breed1=Persian",
+      "Breed1=Labrador Retriever",
+      "Breed1=Poodle",
+      "Color1=Black",
+      "Color1=Brown",
+      "Color1=Golden",
+      "Color1=Cream",
+      "Color1=White",
+      "Color1=Gray",
+      "Color1=Yellow"
+    ]
+  },
+  "austin_adoption": {
+    "dataset": "City of Austin Animal Center intakes+outcomes (open data)",
+    "n_matched": 42196,
+    "target": "outcome_type == Adoption",
+    "cv_fold_aucs": [
+      0.7713,
+      0.7697,
+      0.7732,
+      0.7815,
+      0.7721
+    ],
+    "model_oof": {
+      "auc": 0.7733,
+      "log_loss": 0.5585,
+      "brier": 0.1877,
+      "top_decile_lift": 1.488,
+      "positive_rate": 0.6039
+    },
+    "component_aucs": {
+      "logreg_auc": 0.756,
+      "gbm_auc": 0.7797
+    },
+    "baseline_prevalence_log_loss": 0.6714,
+    "median_los_days": 9.3,
+    "los_days_by_pred_quintile_low_to_high": [
+      16.3,
+      25.0,
+      35.1,
+      30.6,
+      26.8
+    ],
+    "adoption_rate_by_pred_quintile_low_to_high": [
+      0.214,
+      0.528,
+      0.638,
+      0.755,
+      0.885
+    ],
+    "subgroups": {
+      "dog": {
+        "n": 21001,
+        "positive_rate": 0.5778,
+        "auc": 0.7352
+      },
+      "cat": {
+        "n": 21195,
+        "positive_rate": 0.6297,
+        "auc": 0.8076
+      },
+      "senior_age>96m": {
+        "n": 1566,
+        "positive_rate": 0.341,
+        "auc": 0.7282
+      },
+      "black_coat": {
+        "n": 13173,
+        "positive_rate": 0.6037,
+        "auc": 0.7714
+      }
+    },
+    "features": [
+      "age_months_log",
+      "is_dog",
+      "is_male",
+      "altered",
+      "stray",
+      "owner_surrender",
+      "condition_normal",
+      "has_name",
+      "color_black",
+      "breed_mixed",
+      "intake_month_sin",
+      "intake_month_cos",
+      "age_x_dog",
+      "breed_in=Domestic Shorthair",
+      "breed_in=Domestic Shorthair Mix",
+      "breed_in=Pit Bull",
+      "breed_in=Labrador Retriever Mix",
+      "breed_in=Pit Bull Mix",
+      "breed_in=Domestic Medium Hair",
+      "breed_in=Chihuahua Shorthair",
+      "breed_in=German Shepherd Mix",
+      "breed_in=Labrador Retriever",
+      "breed_in=German Shepherd",
+      "intake_type=Stray",
+      "intake_type=Owner Surrender",
+      "intake_type=Public Assist",
+      "intake_type=Abandoned",
+      "intake_type=Euthanasia Request",
+      "intake_type=Wildlife"
+    ]
+  },
+  "honesty_note": "Real-data proxies validate long-stay targeting and animal-side adoptability. Donor conversion and adopter-animal compatibility still require pilot first-party data + A/B tests."
+}
