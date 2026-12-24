@@ -1,0 +1,37 @@
+{
+  "features": [
+    "energy_gap",
+    "size_fit",
+    "experience_fit",
+    "alone_fit",
+    "affection_match",
+    "grooming_fit",
+    "age_fit",
+    "medical_fit"
+  ],
+  "weights": [
+    -0.9155343993493906,
+    0.512743753037729,
+    0.1230970785048848,
+    0.16387999007974455,
+    0.0690872465356061,
+    -0.04292302445666916,
+    -0.25700348058291483,
+    0.36359429783624375,
+    -0.11759724669728056,
+    0.936610380917447
+  ],
+  "metrics": {
+    "data_source": "synthetic generator in ml/match.py; no PetFinder.my data, fictional catalog",
+    "n": 8000,
+    "train_n": 6400,
+    "test_n": 1600,
+    "positive_rate": 0.5355,
+    "auc": 0.6211,
+    "baseline_auc": 0.5,
+    "log_loss": 0.6683,
+    "baseline_log_loss": 0.6892,
+    "brier": 0.2378,
+    "top_decile_lift": 1.327
+  }
+}
