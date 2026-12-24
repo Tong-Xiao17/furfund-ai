@@ -1,0 +1,43 @@
+{
+  "features": [
+    "urgency",
+    "medical_need",
+    "story_quality",
+    "photo_quality",
+    "social_proof",
+    "donor_affinity",
+    "ask_amount_rm",
+    "channel_social",
+    "weekend",
+    "senior_animal"
+  ],
+  "weights": [
+    -0.9064428537102366,
+    0.2864175402589053,
+    0.07533144073888606,
+    0.058589759031505026,
+    0.00758980119105815,
+    0.058711706232154215,
+    0.36042032533600343,
+    -0.8523719729542951,
+    0.06186078674547725,
+    0.15536792613915826,
+    0.24869166783975855,
+    0.47349962784058175,
+    0.30737052494130274,
+    0.332642054050566
+  ],
+  "metrics": {
+    "data_source": "synthetic generator in ml/model.py; no PetFinder.my data",
+    "n": 6000,
+    "train_n": 4800,
+    "test_n": 1200,
+    "positive_rate": 0.329,
+    "auc": 0.7276,
+    "baseline_auc": 0.5,
+    "log_loss": 0.5945,
+    "baseline_log_loss": 0.6318,
+    "brier": 0.2033,
+    "top_decile_lift": 1.99
+  }
+}
