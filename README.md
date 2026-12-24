@@ -1,2 +1,61 @@
-# furfund-ai
-FurFund AI - PetFinder.my AI Fur Good prototype (synthetic data demo)
+# PetFinder.my AI Fur Good — 規劃（2026-12-22 第一輪）
+
+- 狀態：已加入 Kaggle 並接受規則；提交期限 2027-03-01 07:59 GMT+8
+- 卡點：Kaggle 身分驗證未完成，須 Rosana 本人處理（助理不代填證件）
+- 交付物：可實測數位募款系統、公開可重現且含真實 ML 的 Notebook、
+  Writeup（約 1,500 字）、約 3 分鐘影片
+- 禁止：抓取 PetFinder.my 站台／App／API、複製即時領養清單
+
+## 概念（草案，待 Rosana 確認方向）
+「領養媒合＋募款」雙引擎：
+1. 領養媒合：使用者填生活條件（住家型態、活動量、經驗、過敏），
+   ML 模型依動物特徵（年齡、體型、能量、親人程度等公開資料集欄位）
+   預測媒合分數並排序，附可解釋理由。
+2. 數位募款：依媒合結果與收容所需求（飼料、醫療、絕育）產生
+   個人化募款頁與建議金額；捐款意圖模型預測轉換率，
+   A/B 文案以模型分數選版。金流只做 demo（測試模式），不真收款。
+
+## ML Notebook 規劃（公開資料、不用 PetFinder.my 抓取）
+- 資料：Kaggle 公開的 PetFinder.my Adoption Prediction 資料集
+  （2019 年競賽公開資料，與本次禁止抓取即時站台不同；
+  使用前須再確認本次規則是否允許，列為待查核）
+  或 Austin Animal Center 等公開收容所開放資料。
+- 模型：梯度提升樹（LightGBM／sklearn HistGradientBoosting）
+  預測領養速度／媒合分數；含特徵工程、交叉驗證、SHAP 解釋。
+- 可重現：固定隨機種子、requirements、資料下載腳本、一鍵執行。
+
+## 系統架構
+- 前端：靜態頁＋表單（媒合問卷、募款頁 demo）
+- 後端／推論：Notebook 訓練出的模型匯出，輕量 API 或前端推論
+- 影片：3 分鐘 demo 流程（問卷 → 媒合結果 → 募款頁 → 模型解釋）
+
+## 時程（ITU 1/14 後全力推進）
+- 1 月中：確認資料集可用性、Notebook baseline
+- 1 月底：媒合模型 v1＋募款頁原型
+- 2 月中：Writeup 草稿、影片腳本與錄製
+- 2/28 前：最終檢查與提交（預留緩衝，不壓線）
+
+## 待 Rosana
+1. Kaggle 身分驗證（本人）
+2. 概念方向是否照此，或想換主題（例如純募款、志工媒合）
+
+## 2026-12-22 加速第一版原型（已實測）
+- 產品名暫定 FurFund AI：ML 依急迫性、醫療需求、故事/照片品質、社會證明、捐款者親和度等，預測捐款轉換率並選期望值最高的建議金額與文案版。
+- 前端：`app/index.html`；後端：`app/server.py`（Python 標準函式庫，`python3 app/server.py 8765`）。
+- API：`/api/health`、`/api/campaigns`、`/api/recommend`、`/api/donate`；付款僅模擬，不真收款。
+- ML：`ml/model.py` 以固定種子合成 6,000 筆 session，logistic regression＋交互作用；80/20 holdout AUC 0.7276、log loss 0.5945、Brier 0.2033、top-decile lift 1.99。資料為合成原型資料，未抓取 PetFinder.my、未複製即時清單，指標不代表真實募款提升。
+- Notebook：`notebook/furfund-ai.ipynb`（自包含合成資料、訓練、驗證、推薦與限制）。
+- 文件：`docs/writeup-outline.md`、`docs/demo-script.md`。
+- 驗證：`python3 tests/test_api.py` 通過 health、campaigns、模擬捐款。
+- 尚未完成：公開部署 live demo、公開 GitHub/Kaggle Notebook、封面/截圖、3 分鐘影片、正式 Writeup、Kaggle 身分驗證、真實合規資料校準與 A/B test。
+
+## 2026-12-23 每日推進：領養媒合第二引擎
+- 新增 `ml/match.py`：領養者×動物配對特徵（8 項契合度）、硬性排除（過敏、獨處時數vs分離焦慮、經驗vs照護需求、住家大小）、logistic regression 媒合分數與每項貢獻理由；動物目錄為 6 隻虛構示範動物，未抓取 PetFinder.my、未複製即時清單。
+- 合成資料 8,000 筆（正例率 0.5355）、80/20 holdout：AUC 0.6211（baseline 0.5）、log loss 0.6683（baseline 0.6892）、Brier 0.2378、top-decile lift 1.327；指標僅證明管線可運作，不代表真實媒合效果。模型存 `ml/match_model.json`。
+- API 新增 `GET /api/animals`、`POST /api/match`（回排名、理由、排除原因）；`tests/test_match.py` 與既有 `tests/test_api.py` 皆通過（測試改為等待伺服器就緒，因 ITU 重排佔滿 CPU 時啟動較慢）。
+- 尚未完成不變：公開部署、公開 Notebook/GitHub、封面截圖、3 分鐘影片、正式 Writeup、Kaggle 身分驗證（Rosana 本人）、真實合規資料校準。未正式提交、未付款。
+
+## 2026-12-24 每日排程：Writeup 草稿 v1
+- 新增 docs/writeup-draft.md：英文正式草稿，正文約 866 字（上限 1,500，留空間給部署與影片連結），含問題、雙引擎產品、合成資料模型指標（募款 AUC 0.7276、媒合 AUC 0.6211，明確標示僅驗證管線非真實提升）、影響與單位經濟、限制與下一步。
+- tests/test_api.py 與 tests/test_match.py 本輪重跑皆通過，指標與先前一致。
+- 尚未完成不變：公開部署、公開 Notebook/GitHub、封面截圖、3 分鐘影片、Kaggle 身分驗證（Rosana 本人）、真實合規資料校準。未正式提交、未付款、未抓取 PetFinder.my。
