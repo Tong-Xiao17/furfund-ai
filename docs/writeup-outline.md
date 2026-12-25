@@ -1,3 +1,5 @@
+> **已被取代（2026-12-25）：** 本大綱為歷史文件，現行定稿見 `docs/writeup-final.md`；下方說法（含 personalises the ask）未含第 8 輪捐款者類型與合成假設說明，不要照此提交。
+
 # FurFund AI — Writeup 草稿大綱（目標 ≤1,500 英文字）
 
 ## Title / hook（100 字）
