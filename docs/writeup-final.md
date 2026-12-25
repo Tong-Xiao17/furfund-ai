@@ -28,37 +28,31 @@ the demo uses fictional animals.
 
 ## Product
 
-A visitor opens a campaign page for a shelter need — food, rescue, or
-veterinary care. Before showing the ask, the fundraising model scores
-the session from campaign and context features: urgency, medical need,
-story and photo quality, social proof, donor affinity, channel, timing,
-and whether the animal is a senior. A long-stay risk model (validated
-below) flags animals likely to wait, so sponsorship asks are directed
-where the need is greatest. The system then chooses the suggested amount
-and copy variant with the highest expected value (predicted conversion
-probability × amount), subject to guardrails: ask caps, an urgent-case
-override so critical cases are never under-asked, a reserved share of
-impressions for hard-to-place animals, and full disclosure of platform
-and payment fees before donating. Anti-abuse controls include verified
-shelter/rescuer accounts only, rate limits, and bot checks before
-checkout. Checkout in the prototype is simulated; in production,
-payments run through a licensed payment provider and settle only to
-verified shelter or rescuer accounts, with an audit log and a
-refund/chargeback process. Donors pay; shelters pay nothing until value
-is proven, after which an optional subscription or a disclosed
-percentage fee sustains the platform.
+The product opens with the real-data model: enter an animal's listing
+details and the long-stay risk model (validated below) returns its risk
+of waiting, the main reasons, and its fundraising priority; campaigns
+are ordered by that risk, highest first. Suggested amounts and copy
+variants come from a clearly labelled synthetic-data prototype that
+scores urgency, medical need, story and photo quality, social proof,
+donor affinity, channel, timing, and senior status, choosing the ask
+with the highest expected value (predicted conversion × amount) from a
+capped RM10–120 set. Planned for production, not yet built: an
+urgent-case override, a reserved impression share for hard-to-place
+animals, verified shelter/rescuer accounts, rate limits, and bot
+checks. Checkout is simulated, with fees disclosed before any real
+payment; production payments would run through a licensed provider,
+settle only to verified accounts, and keep an audit log and refund
+process (also planned). Donors pay; shelters pay nothing until value
+is proven, after which a planned subscription or disclosed percentage
+fee sustains the platform.
 
-The matching engine asks adopters about housing type, activity level,
-experience, allergies, and hours the animal would be alone. Hard
-constraints exclude unsuitable animals first — an adopter with a cat
-allergy never sees cats, and a dog with separation anxiety is excluded
-for someone away ten hours a day. Remaining animals are ranked by a
-learned match score combined with an animal-side adoptability prior
-(validated below), and every recommendation shows its reasons ("energy
-level fits your activity", "good with first-time owners") and every
-exclusion shows why, so the adopter can trust and correct the result. A
-good match also feeds the fundraising engine: adopters and their
-networks are the warmest future donors.
+The matching engine — also a clearly labelled synthetic-data prototype
+with a fictional catalog — asks about housing, activity, experience,
+allergies, and hours alone. Hard constraints exclude unsuitable animals
+first, with reasons; the rest are ranked by a learned match score with
+explanations the adopter can trust and correct. Combining the ranking
+with the animal-side adoptability prior validated below, and feeding
+successful matches back into fundraising, are planned, not yet built.
 
 ## Data science and validation
 
@@ -76,8 +70,12 @@ length, vaccination/sterilisation/health, size, breed and colour
 groups — an ensemble of L2 logistic regression and gradient boosting
 reaches 5-fold cross-validated AUC **0.678** (folds 0.668–0.684), log
 loss 0.646 versus 0.693 for the prevalence baseline, Brier 0.227, and
-top-decile lift 1.61. A simple rule baseline (older + fewer photos)
-reaches only AUC 0.572. Subgroup AUCs are consistent: dogs 0.681,
+top-decile lift 1.61; a rule baseline (older + fewer photos) reaches
+only 0.572. The deployed product model is the interpretable logistic
+component of that family (listing features plus breed/colour groups),
+exported as JSON weights and scoring new animals in the demo, at
+5-fold AUC **0.670** — we report both numbers rather than
+claiming the ensemble score for the shipped model. Subgroup AUCs are consistent: dogs 0.681,
 cats 0.668, seniors 0.690, black-coated animals 0.669 — the model does
 not collapse on the hard-to-place groups it is meant to help, though
 young animals (≤6 months, AUC 0.649) remain hardest to rank.

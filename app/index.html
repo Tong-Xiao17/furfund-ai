@@ -1,19 +1,139 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FurFund AI — demo</title><style>
-body{font-family:system-ui;margin:0;background:#fff8ef;color:#263238}main{max-width:1050px;margin:auto;padding:32px 20px}
-.hero{background:#173f35;color:white;border-radius:24px;padding:32px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:20px}
-.card{background:white;border-radius:20px;padding:22px;box-shadow:0 8px 30px #0001}.bar{height:10px;background:#eee;border-radius:99px}.fill{height:100%;background:#f2994a;border-radius:99px}
-button{background:#f2994a;border:0;border-radius:99px;padding:11px 18px;font-weight:700;cursor:pointer}.note{font-size:.9rem;color:#607d8b}
-</style></head><body><main><section class="hero"><h1>FurFund AI</h1><p>ML-personalised digital fundraising for shelters and rescuers.</p>
-<p class="note" style="color:#d7e8e2">Fictional demo campaigns. Payments are simulated; no real money moves and no PetFinder.my data is used.</p></section>
-<div id="cards" class="grid"></div><p id="msg"></p></main><script>
-async function load(){const r=await fetch('/api/campaigns');const d=await r.json();
-document.querySelector('#cards').innerHTML=d.campaigns.map(c=>{const rec=c.recommendation.recommended;const pct=Math.round(c.raised_rm/c.goal_rm*100);
-return `<article class="card"><h2>${c.animal}</h2><p>${c.need}</p><div class="bar"><div class="fill" style="width:${pct}%"></div></div>
-<p>RM ${c.raised_rm} of RM ${c.goal_rm} (${pct}%)</p><p><b>AI recommended ask: RM ${rec.ask_amount_rm}</b><br>
-Predicted conversion ${(rec.conversion_probability*100).toFixed(1)}% · expected value RM ${rec.expected_value_rm}</p>
-<button onclick="donate('${c.id}',${rec.ask_amount_rm})">Donate RM ${rec.ask_amount_rm} (demo)</button></article>`}).join('')}
-async function donate(id,amount){const r=await fetch('/api/donate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({campaign_id:id,amount_rm:amount})});
-const d=await r.json();document.querySelector('#msg').textContent=`Simulated donation complete. Receipt ${d.receipt_id}. No real payment was processed.`}
-load();
+body{font-family:system-ui;margin:0;background:#fff8ef;color:#263238}main{max-width:1050px;margin:auto;padding:28px 20px}
+.hero{background:#173f35;color:white;border-radius:24px;padding:30px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:16px}
+.card{background:white;border-radius:20px;padding:22px;box-shadow:0 8px 30px #0001;margin-top:18px}
+.bar{height:10px;background:#eee;border-radius:99px}.fill{height:100%;background:#f2994a;border-radius:99px}
+button{background:#f2994a;border:0;border-radius:99px;padding:11px 18px;font-weight:700;cursor:pointer}
+.note{font-size:.9rem;color:#607d8b}.tag{display:inline-block;background:#e8f3ee;color:#173f35;border-radius:99px;padding:3px 10px;font-size:.82rem;font-weight:700;margin-right:6px}
+.tag.real{background:#173f35;color:#fff}.tag.synth{background:#fff3e0;color:#8d5a00}
+label{display:block;font-size:.9rem;margin-top:10px}input,select,textarea{width:100%;padding:8px;border:1px solid #cfd8dc;border-radius:10px;box-sizing:border-box}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.risk{font-size:2.2rem;font-weight:800;color:#173f35}
+</style></head><body><main>
+<section class="hero"><h1>FurFund AI</h1>
+<p>Digital fundraising that targets the animals most likely to wait — plus adoption matching.</p>
+<p class="note" style="color:#d7e8e2">Fictional demo animals. Payments are simulated; no real money moves.
+The long-stay risk model below is trained on real historical PetFinder.my data (Kaggle-hosted).
+Donation-ask and matching scores are synthetic-data prototypes, labelled as such.</p></section>
+
+<section class="card" id="longstay">
+<span class="tag real">Real-data model</span><span class="tag">Start here</span>
+<h2>1 · Long-stay risk: which animal needs fundraising first?</h2>
+<p>Enter an animal's listing details. The model estimates the probability it waits
+more than 30 days to be adopted, shows the main reasons, and sets fundraising priority.
+Validated on 14,993 Kaggle-hosted historical PetFinder.my listings
+(<span id="lsAuc">AUC shown after scoring</span>).</p>
+<div class="formgrid">
+<label>Species <select id="ls_species"><option value="dog">Dog</option><option value="cat">Cat</option></select></label>
+<label>Age (months) <input id="ls_age" type="number" value="108" min="0"></label>
+<label>Adoption fee (RM) <input id="ls_fee" type="number" value="0" min="0"></label>
+<label>Photos on listing <input id="ls_photos" type="number" value="2" min="0"></label>
+<label>Videos on listing <input id="ls_videos" type="number" value="0" min="0"></label>
+<label>Gender <select id="ls_gender"><option value="male">Male</option><option value="female">Female</option></select></label>
+<label>Vaccinated <select id="ls_vacc"><option value="yes">Yes</option><option value="no">No / unknown</option></select></label>
+<label>Sterilised <select id="ls_ster"><option value="yes">Yes</option><option value="no">No / unknown</option></select></label>
+<label>Health <select id="ls_health"><option value="minor">Minor issues</option><option value="healthy">Healthy</option><option value="serious">Serious</option></select></label>
+<label>Size <select id="ls_size"><option value="large">Large</option><option value="medium">Medium</option><option value="small">Small</option><option value="extra_large">Extra large</option></select></label>
+<label>Fur <select id="ls_fur"><option value="medium">Medium</option><option value="short">Short</option><option value="long">Long</option></select></label>
+<label>Coat colour <select id="ls_color"><option value="Black">Black</option><option value="Brown">Brown</option><option value="Golden">Golden</option><option value="Cream">Cream</option><option value="Gray">Gray</option><option value="White">White</option><option value="Yellow">Yellow</option><option value="">Other</option></select></label>
+<label>Breed <select id="ls_breed"><option value="">Other / unknown</option><option value="Mixed Breed">Mixed Breed</option><option value="Domestic Short Hair">Domestic Short Hair</option><option value="Domestic Medium Hair">Domestic Medium Hair</option><option value="Tabby">Tabby</option><option value="Domestic Long Hair">Domestic Long Hair</option><option value="Siamese">Siamese</option><option value="Persian">Persian</option><option value="Labrador Retriever">Labrador Retriever</option><option value="Shih Tzu">Shih Tzu</option><option value="Poodle">Poodle</option></select></label>
+</div>
+<label>Description <textarea id="ls_desc" rows="2">Bao is a senior dog on daily medication.</textarea></label>
+<p><button onclick="scoreLongstay()">Score long-stay risk</button></p>
+<div id="lsResult" aria-live="polite"></div>
+</section>
+
+<section class="card" id="campaigns">
+<span class="tag real">Order: real-data long-stay risk</span>
+<span class="tag synth">Ask amounts: synthetic-data prototype</span>
+<h2>2 · Fundraising campaigns, in priority order</h2>
+<p class="note">Campaigns are sorted by long-stay risk, highest first, so sponsorship
+asks reach the animals most likely to wait. Suggested amounts come from the
+synthetic-data donation prototype (pipeline check only). Checkout is simulated;
+production must disclose platform and payment fees before donating.</p>
+<div id="cards" class="grid"></div><p id="msg" aria-live="polite"></p>
+</section>
+
+<section class="card" id="match">
+<span class="tag synth">Synthetic-data prototype</span>
+<h2>3 · Adoption matching</h2>
+<p class="note">Hard constraints exclude unsuitable animals first; the rest are ranked
+with reasons. Match scores are a synthetic-data prototype with a fictional catalog —
+compatibility itself still needs pilot outcome data.</p>
+<div class="formgrid">
+<label>Allergy <select id="m_allergy"><option value="">None</option><option value="cat">Cats</option><option value="dog">Dogs</option></select></label>
+<label>Hours animal alone per day <input id="m_alone" type="number" value="10" min="0" max="16"></label>
+<label>Activity (0–100) <input id="m_activity" type="range" min="0" max="100" value="40"></label>
+<label>Home size (0–100) <input id="m_home" type="range" min="0" max="100" value="50"></label>
+<label>Experience (0–100) <input id="m_exp" type="range" min="0" max="100" value="40"></label>
+<label>Preferred age (years) <input id="m_age" type="number" value="3" min="0"></label>
+</div>
+<p><button onclick="runMatch()">Find my matches</button></p>
+<div id="matchResults" aria-live="polite"></div>
+</section>
+</main><script>
+const $=id=>document.getElementById(id);
+async function scoreLongstay(){
+ const body={species:$('ls_species').value,age_months:+$('ls_age').value,fee_rm:+$('ls_fee').value,
+  photo_amt:+$('ls_photos').value,video_amt:+$('ls_videos').value,gender:$('ls_gender').value,
+  vaccinated:$('ls_vacc').value,sterilized:$('ls_ster').value,health:$('ls_health').value,
+  maturity_size:$('ls_size').value,fur_length:$('ls_fur').value,color:$('ls_color').value,
+  description:$('ls_desc').value,quantity:1,breed:$('ls_breed').value};
+ const r=await fetch('/api/longstay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json();
+ if(d.model&&d.model.validation)$('lsAuc').textContent='5-fold CV AUC '+d.model.validation.oof_auc+' vs rule baseline '+d.model.validation.rule_baseline_auc;
+ const raises=d.reasons_raising_risk.map(x=>'<li>'+x.reason+'</li>').join('');
+ const lowers=d.reasons_lowering_risk.map(x=>'<li>'+x.reason+'</li>').join('');
+ $('lsResult').innerHTML='<p class="risk">'+Math.round(d.longstay_risk*100)+'% long-stay risk ('+d.risk_band+')</p>'
+  +'<p>'+d.meaning+'</p><p><b>Main reasons raising risk:</b></p><ul>'+raises+'</ul>'
+  +(lowers?'<p><b>What helps:</b></p><ul>'+lowers+'</ul>':'')
+  +'<p><b>Fundraising decision:</b> '+d.fundraising_priority+'</p>'
+  +'<p class="note">'+d.model.data_notice+' Trained on: '+d.model.trained_on+'</p>';
+}
+async function loadCampaigns(){
+ const r=await fetch('/api/campaigns');const d=await r.json();
+ $('cards').innerHTML=d.campaigns.map(c=>{const rec=c.recommendation.recommended;
+  const pct=Math.round(c.raised_rm/c.goal_rm*100);
+  const reasons=c.longstay.reasons_raising_risk.map(x=>x.reason).join('; ');
+  return '<article class="card" style="margin-top:0"><span class="tag real">Priority #'+c.fundraising_priority_rank+'</span>'
+  +'<span class="tag">'+Math.round(c.longstay.longstay_risk*100)+'% long-stay risk</span>'
+  +'<h3>'+c.animal+'</h3><p>'+c.need+'</p>'
+  +'<p class="note">Why this priority: '+reasons+'</p>'
+  +'<div class="bar"><div class="fill" style="width:'+pct+'%"></div></div>'
+  +'<p>RM '+c.raised_rm+' of RM '+c.goal_rm+' ('+pct+'%)</p>'
+  +'<p><b>Suggested ask: RM '+rec.ask_amount_rm+'</b> (synthetic-data prototype)<br>'
+  +'Predicted conversion '+(rec.conversion_probability*100).toFixed(1)+'% · expected value RM '+rec.expected_value_rm+'</p>'
+  +'<button onclick="donate(\''+c.id+'\','+rec.ask_amount_rm+')">Donate RM '+rec.ask_amount_rm+' (demo)</button></article>'}).join('');
+}
+async function donate(id,amount){
+ const r=await fetch('/api/donate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({campaign_id:id,amount_rm:amount})});
+ const d=await r.json();
+ $('msg').textContent='Simulated donation complete. Receipt '+d.receipt_id+'. '+d.fee_disclosure;
+}
+async function runMatch(){
+ const body={allergy:$('m_allergy').value||null,hours_alone:+$('m_alone').value,
+  activity:+$('m_activity').value/100,home_size:+$('m_home').value/100,
+  experience:+$('m_exp').value/100,preferred_age_years:+$('m_age').value,
+  affection_wanted:.7,grooming_tolerance:.5,medical_capacity:.5};
+ const r=await fetch('/api/match',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json();
+ const ranked=d.ranked.map((x,i)=>'<li><b>#'+(i+1)+' '+x.name+'</b> — '+Math.round(x.match_score*100)+'% match. '
+  +x.top_reasons.join('; ')+'.</li>').join('');
+ const excluded=d.excluded.map(x=>'<li>'+x.name+': '+x.excluded_reasons.join('; ')+'</li>').join('');
+ $('matchResults').innerHTML='<p><b>Ranked matches</b> (synthetic-data prototype, fictional catalog)</p><ol>'+ranked+'</ol>'
+  +(excluded?'<p><b>Excluded by hard constraints</b></p><ul>'+excluded+'</ul>':'')
+  +'<p class="note">'+d.data_notice+'</p>';
+}
+async function loadOptions(){
+ try{const r=await fetch('/api/longstay/options');const d=await r.json();
+  const cats=d.categories||{};
+  const named=a=>(a||[]).filter(c=>!/^[0-9]+$/.test(String(c.name)));
+  if(named(cats.color).length)$('ls_color').innerHTML=named(cats.color).map(c=>'<option value="'+c.name+'">'+c.name+'</option>').join('')+'<option value="">Other</option>';
+  else $('ls_color').innerHTML=['Black','Brown','Golden','Cream','White','Gray','Yellow'].map(n=>'<option value="'+n+'">'+n+'</option>').join('');
+  if(named(cats.breed).length){const cur=$('ls_breed').value;$('ls_breed').innerHTML='<option value="">Other / unknown</option>'+named(cats.breed).map(c=>'<option value="'+c.name+'">'+c.name+'</option>').join('');$('ls_breed').value=cur;}
+ }catch(e){}
+ scoreLongstay();
+}
+loadOptions();loadCampaigns();runMatch();
 </script></body></html>

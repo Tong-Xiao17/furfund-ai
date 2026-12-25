@@ -123,8 +123,9 @@ stopping. Analysis: intention-to-treat, two-sided α = 0.05, power 0.80.
 
 ## 6. What we can say today
 
-Validated on real public data: long-stay targeting (AUC 0.683,
-11,537 historical PetFinder.my listings) and animal-side adoptability
+Validated on real public data: long-stay targeting (ensemble AUC 0.678, 14,993 Kaggle-hosted
+historical PetFinder.my listings; deployed logistic model in
+ml/longstay_model.json) and animal-side adoptability
 (AUC 0.773, 42,196 Austin Animal Center records). **Not yet validated:**
 donor-conversion lift and adopter compatibility. This plan is the
 route to validate them; it is not evidence that they already work.

@@ -1,28 +1,16 @@
-"""Real-data validation for FurFund AI's two engines.
+"""Real-data validation helpers + Austin adoption validation.
 
-Sources (both legal, public, no scraping of live PetFinder.my):
-1. PetFinder.my mini dataset — simplified version of the historical
-   PetFinder.my Adoption Prediction Kaggle dataset, used with permission
-   of the competition organizers for a tensorflow.org tutorial.
-   https://storage.googleapis.com/download.tensorflow.org/data/petfinder-mini.zip
-   The AI Fur Good rules explicitly permit historical PetFinder.my
-   datasets hosted on Kaggle; scraping the live site is prohibited.
-2. City of Austin Animal Center intakes/outcomes — public open data via
-   data.austintexas.gov Socrata API (datasets wter-evkm / 9t4d-g238).
+Round 3 source correction (2026-12-25): PetFinder.my long-stay numbers now
+come from ml/kaggle_petfinder_validation.py on the Kaggle-hosted historical
+starter data (14,993 profiles; rules B.6 permit Kaggle-hosted historical
+PetFinder.my datasets). The earlier TensorFlow-hosted petfinder-mini
+extract below (petfinder_longstay) is LEGACY, superseded, and must not be
+reported or written into ml/real_data_metrics.json.
 
-What this validates, honestly:
-- Fundraising engine proxy: predicting long-stay risk
-  (AdoptionSpeed >= 3, i.e. >30 days or never adopted) from listing-time
-  features. Long-stay risk is what the fundraising engine uses to target
-  sponsorship asks. This does NOT validate donor conversion — no public
-  donor-level dataset exists; that still needs pilot A/B data.
-- Matching engine proxy: predicting adoption outcome and length of stay
-  from intake features (Austin). This validates the animal-side
-  adoptability prior that feeds match ranking. It does NOT validate
-  adopter-animal compatibility, which needs adopter outcome data.
-
-Models: L2 logistic regression (numpy, same family as production demo)
-vs prevalence baseline and a simple rule baseline. 5-fold CV + holdout.
+Austin: City of Austin Animal Center intakes/outcomes, public open data
+via data.austintexas.gov Socrata API (datasets wter-evkm / 9t4d-g238).
+It validates the animal-side adoptability prior only; adopter-animal
+compatibility and donor conversion still need pilot first-party A/B data.
 """
 from __future__ import annotations
 import json, re, sys
@@ -267,9 +255,14 @@ def austin_adoption():
     }
 
 if __name__ == "__main__":
-    pf, _, _ = petfinder_longstay()
+    # Austin only: PetFinder.my section is legacy (see header) and running
+    # it here would overwrite the Kaggle-based metrics with superseded
+    # petfinder-mini numbers. Use ml/kaggle_petfinder_validation.py on
+    # Kaggle for PetFinder.my, then merge into real_data_metrics.json.
     au = austin_adoption()
-    out = {"petfinder_longstay_risk": pf, "austin_adoption": au,
+    existing = json.loads((ROOT / "ml" / "real_data_metrics.json").read_text())
+    out = {"petfinder_longstay_risk": existing["petfinder_longstay_risk"],
+           "austin_adoption": au,
            "honesty_note": "Real-data proxies validate long-stay targeting and "
            "animal-side adoptability. Donor conversion and adopter-animal "
            "compatibility still require pilot first-party data + A/B tests."}

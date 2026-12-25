@@ -29,3 +29,9 @@
 - 3 分鐘影片錄製
 - Writeup 定稿（草稿 v1 約 866 字）
 - 真實合規資料校準與 A/B test（賽後/試點）
+
+## 發布結果（2026-12-24 Rosana 核准）
+- Live demo: https://tong-xiao17.github.io/furfund-ai/ （GitHub Pages，匿名 200）
+- Code: https://github.com/Tong-Xiao17/furfund-ai （公開，匿名 200）
+- Notebook: https://www.kaggle.com/code/rosanaaa/furfund-ai-synthetic-data-demo （公開，匿名 200，執行 COMPLETE）
+- HF Space: 未發布，API 建立回 403（憑證無建立 Space 權限）；需 write 權限 token 或手動建 Space 後上傳 deploy/hf-space

@@ -61,7 +61,7 @@
 - 尚未完成不變：公開部署、公開 Notebook/GitHub、封面截圖、3 分鐘影片、Kaggle 身分驗證（Rosana 本人）、真實合規資料校準。未正式提交、未付款、未抓取 PetFinder.my。
 
 ## 2026-12-24 拉品質：真實資料驗證＋Writeup 定稿
-- 真實資料：PetFinder.my mini 歷史資料 11,537 筆（主辦方授權、規則允許歷史資料集）長住風險 AUC 0.683（規則 baseline 0.582）；Austin 收容所公開資料 42,196 筆領養預測 AUC 0.773。5-fold CV、子群分析見 ml/real_data_metrics.json，程式 ml/real_data_validation.py。
+- 真實資料（此段數字已被 2026-12-25 第 3 輪取代，見下方）：當時用 PetFinder.my mini 11,537 筆得長住 AUC 0.683；現行數字為 Kaggle 競賽掛載歷史資料 14,993 筆、ensemble AUC 0.678／部署邏輯模型 0.670，Austin 42,196 筆 AUC 0.776。
 - 誠實範圍：驗證募款 targeting 與動物端 adoptability prior；捐款轉換與領養者媒合仍需試點第一方資料＋A/B test。
 - Writeup 定稿 docs/writeup-final.md（1,112 字）；影片腳本 docs/video-script-3min.md（螢幕錄影＋旁白，AI 生成預設 0 支）。
 - 身分驗證已完成；公開 demo/repo/notebook 已發布。
@@ -70,3 +70,32 @@
 - 新增 docs/pilot-recruitment-plan.md：3–5 家小型收容所招募管道與條件、捐款轉換與媒合相容性 A/B test 設計與樣本數估計（2% 轉換偵測 10% 相對提升需約 80,600/組，誠實標示試點僅能偵測大效果）、倫理與資料同意、成功門檻與停止規則。誠實標示尚未招募到試點。
 - Writeup 定稿加入試點計畫段（1,351 字，未逾 1,500 上限）。
 - demo 媒合流程強化：評審可輸入過敏/住家/活動量/經驗/獨處時數/親人/美容/偏好年齡/醫療照護，硬性排除附原因、排名附理由與下一步（預約見面/贊助），含三組範例情境；JS 權重與 ml/match_model.json 一致，本機驗證排名與 Python 版相同。
+
+## 2026-12-25 第 3 輪（本機完成，未發布、未提交）
+- 真實資料來源更正：PetFinder.my 長住驗證改用 Kaggle 競賽掛載的歷史
+  starter 資料（14,993 筆，規則 B.6 允許 Kaggle-hosted 歷史資料集），
+  ensemble 5-fold AUC 0.6779、rule baseline 0.5716；舊 TensorFlow
+  petfinder-mini（AUC 0.683、11,537 筆）已停用、不再報告。
+- 長住模型接進產品主要位置：`ml/longstay.py`＋`ml/longstay_model.json`
+  （Kaggle 私人 kernel 訓練匯出的邏輯迴歸權重，5-fold AUC 0.6696），
+  首頁第一區輸入動物→風險＋原因，募款活動依風險排序。
+  捐款建議與領養媒合保留，畫面/API/影片稿/Writeup 皆標合成示範。
+- 影片分鏡稿 `docs/video-script-3min.md`（中英對照）、功能對照表
+  `docs/feature-status-table.md`、成本算式 `docs/cost-model.md`
+  （變動約 US$0.032、含網域約 US$1.03／1,000 人／月，對照 US$5 上限）。
+- Writeup `docs/writeup-final.md` 全文 1,390 字（上限 1,500）。
+- Notebook 私人副本在 Kaggle 從頭跑通（合成 0.7276、PetFinder 0.6779、
+  Austin 0.7757）；公開網站/GitHub/公開 Notebook 未更新，等 Rosana 同意。
+
+## 2026-12-25 第 4 輪（本機準備發布包，未發布、未提交）
+- GitHub 現況釐清：本機專案目錄不是 git repo；遠端 main 最新為
+  691fc77，含第 3 輪前段的 Writeup／cost-model／Notebook，但不含
+  長住模型、app 新版與公開網站新版。差異清單與 SHA-256 見
+  `docs/release-package-round4.md`。
+- 品種／毛色代碼換成名稱並補下拉（權重不變）；查核 kernel 已跑完，
+  競賽掛載內沒有 breed_labels／color_labels 檔，對照來源與
+  「Other vs 實際品種」實測差異見發布包清單。
+- 公開網站 `docs/index.html` 本機改為靜態長住風險版（內嵌權重，
+  GitHub Pages 無後端也能評分）；封面圖與指標圖重做為
+  0.678／0.670／n=14,993。以上皆未推送、未同步公開版。
+- 錄影步驟：`docs/recording-steps-round4.md`。

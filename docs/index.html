@@ -1,121 +1,183 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>FurFund AI — demo</title><style>
-body{font-family:system-ui;margin:0;background:#fff8ef;color:#263238}main{max-width:1050px;margin:auto;padding:32px 20px}
-.hero{background:#173f35;color:white;border-radius:24px;padding:32px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:20px}
-.card{background:white;border-radius:20px;padding:22px;box-shadow:0 8px 30px #0001}.bar{height:10px;background:#eee;border-radius:99px}.fill{height:100%;background:#f2994a;border-radius:99px}
-button{background:#f2994a;border:0;border-radius:99px;padding:11px 18px;font-weight:700;cursor:pointer;margin:4px 4px 4px 0}
-button.secondary{background:#e8f0ec;color:#173f35}.note{font-size:.9rem;color:#607d8b}
-label{display:block;margin:12px 0 4px;font-weight:600}select,input[type=range]{width:100%;padding:8px}
-.score{font-size:1.6rem;font-weight:800;color:#173f35}.excluded{opacity:.75}.tag{display:inline-block;background:#e8f0ec;border-radius:99px;padding:2px 10px;font-size:.8rem;margin-right:6px}
-</style></head><body><main><section class="hero"><h1>FurFund AI</h1><p>ML-personalised digital fundraising and adoption matching for shelters and rescuers.</p>
-<p class="note" style="color:#d7e8e2">Fictional demo animals and campaigns. Payments are simulated; no real money moves and no PetFinder.my data is used. Try both engines below with your own inputs.</p></section>
+body{font-family:system-ui;margin:0;background:#fff8ef;color:#263238}main{max-width:1050px;margin:auto;padding:28px 20px}
+.hero{background:#173f35;color:white;border-radius:24px;padding:30px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:16px}
+.card{background:white;border-radius:20px;padding:22px;box-shadow:0 8px 30px #0001;margin-top:18px}
+.bar{height:10px;background:#eee;border-radius:99px}.fill{height:100%;background:#f2994a;border-radius:99px}
+button{background:#f2994a;border:0;border-radius:99px;padding:11px 18px;font-weight:700;cursor:pointer}
+.note{font-size:.9rem;color:#607d8b}.tag{display:inline-block;background:#e8f3ee;color:#173f35;border-radius:99px;padding:3px 10px;font-size:.82rem;font-weight:700;margin-right:6px}
+.tag.real{background:#173f35;color:#fff}.tag.synth{background:#fff3e0;color:#8d5a00}
+label{display:block;font-size:.9rem;margin-top:10px}input,select,textarea{width:100%;padding:8px;border:1px solid #cfd8dc;border-radius:10px;box-sizing:border-box}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.risk{font-size:2.2rem;font-weight:800;color:#173f35}
+</style></head><body><main>
+<section class="hero"><h1>FurFund AI</h1>
+<p>Digital fundraising that targets the animals most likely to wait — plus adoption matching.</p>
+<p class="note" style="color:#d7e8e2">Fictional demo animals. Payments are simulated; no real money moves.
+The long-stay risk model below is trained on real historical PetFinder.my data (Kaggle-hosted, rules B.6).
+Donation-ask and matching scores are synthetic-data prototypes, labelled as such.</p></section>
 
-<section class="card" style="margin-top:20px"><h2>Validated on real data</h2><p>Long-stay risk model: AUC <b>0.683</b> on 11,537 historical PetFinder.my listings (rule baseline 0.582). Adoption prediction: AUC <b>0.773</b> on 42,196 Austin Animal Center open-data records. 5-fold CV; donor conversion and adopter compatibility still need pilot A/B testing — see the <a href="https://github.com/Tong-Xiao17/furfund-ai/blob/main/docs/pilot-recruitment-plan.md">pilot recruitment &amp; A/B test plan</a> (no pilot recruited yet). <a href="https://github.com/Tong-Xiao17/furfund-ai">Code &amp; notebook</a></p></section>
-
-<section class="card" style="margin-top:20px" id="match"><h2>1 · Adoption matching — try it with your own inputs</h2>
-<p>Tell us about your home and routine. Hard constraints (allergy, long hours alone, first-time owner vs high care needs, home size) exclude unsuitable animals first; the rest are ranked by the match model with reasons you can check.</p>
-<div class="grid">
-<div>
-<label>Allergy</label><select id="allergy"><option value="">None</option><option value="cat">Cat allergy</option><option value="dog">Dog allergy</option></select>
-<label>Home size</label><select id="home"><option value="0.25">Small apartment</option><option value="0.55" selected>Apartment / small house</option><option value="0.9">Large house with yard</option></select>
-<label>Your activity level: <span id="activityV">moderate</span></label><input type="range" id="activity" min="0" max="100" value="50">
-<label>Experience with pets: <span id="expV">some</span></label><input type="range" id="experience" min="0" max="100" value="40">
-<label>Hours animal alone per day: <span id="aloneV">6</span></label><input type="range" id="alone" min="0" max="12" value="6">
+<section class="card" id="longstay">
+<span class="tag real">Real-data model</span><span class="tag">Start here</span>
+<h2>1 · Long-stay risk: which animal needs fundraising first?</h2>
+<p>Enter an animal's listing details. The model estimates the probability it waits
+more than 30 days to be adopted, shows the main reasons, and sets fundraising priority.
+Validated on 14,993 Kaggle-hosted historical PetFinder.my listings:
+ensemble AUC <b>0.678</b> vs rule baseline 0.572; the deployed logistic model on this
+page scores 5-fold CV AUC <b>0.670</b> (source: ml/longstay_model.json validation,
+Kaggle private training kernel, 2026-12-25). Adoption-outcome validation on 42,196
+Austin Animal Center open-data records: AUC 0.776. Donor conversion and adopter
+compatibility still need pilot A/B testing.</p>
+<div class="formgrid">
+<label>Species <select id="ls_species"><option value="dog">Dog</option><option value="cat">Cat</option></select></label>
+<label>Age (months) <input id="ls_age" type="number" value="108" min="0"></label>
+<label>Adoption fee (RM) <input id="ls_fee" type="number" value="0" min="0"></label>
+<label>Photos on listing <input id="ls_photos" type="number" value="2" min="0"></label>
+<label>Videos on listing <input id="ls_videos" type="number" value="0" min="0"></label>
+<label>Gender <select id="ls_gender"><option value="male">Male</option><option value="female">Female</option></select></label>
+<label>Vaccinated <select id="ls_vacc"><option value="yes">Yes</option><option value="no">No / unknown</option></select></label>
+<label>Sterilised <select id="ls_ster"><option value="yes">Yes</option><option value="no">No / unknown</option></select></label>
+<label>Health <select id="ls_health"><option value="minor">Minor issues</option><option value="healthy">Healthy</option><option value="serious">Serious</option></select></label>
+<label>Size <select id="ls_size"><option value="large">Large</option><option value="medium">Medium</option><option value="small">Small</option><option value="extra_large">Extra large</option></select></label>
+<label>Fur <select id="ls_fur"><option value="medium">Medium</option><option value="short">Short</option><option value="long">Long</option></select></label>
+<label>Coat colour <select id="ls_color"><option value="Black">Black</option><option value="Brown">Brown</option><option value="Golden">Golden</option><option value="Cream">Cream</option><option value="Gray">Gray</option><option value="White">White</option><option value="Yellow">Yellow</option><option value="">Other</option></select></label>
+<label>Breed <select id="ls_breed"><option value="">Other / unknown</option><option value="Mixed Breed">Mixed Breed</option><option value="Domestic Short Hair">Domestic Short Hair</option><option value="Domestic Medium Hair">Domestic Medium Hair</option><option value="Tabby">Tabby</option><option value="Domestic Long Hair">Domestic Long Hair</option><option value="Siamese">Siamese</option><option value="Persian">Persian</option><option value="Labrador Retriever">Labrador Retriever</option><option value="Shih Tzu">Shih Tzu</option><option value="Poodle">Poodle</option></select></label>
 </div>
-<div>
-<label>Affection you want: <span id="affV">cuddly</span></label><input type="range" id="affection" min="0" max="100" value="70">
-<label>Grooming tolerance: <span id="groomV">moderate</span></label><input type="range" id="grooming" min="0" max="100" value="50">
-<label>Preferred age (years): <span id="ageV">3</span></label><input type="range" id="age" min="0" max="12" value="3">
-<label>Medical care you can support: <span id="medV">some</span></label><input type="range" id="medical" min="0" max="100" value="40">
-</div>
-</div>
-<p><button onclick="runMatch()">Find my matches</button>
-<button class="secondary" onclick="preset('first')">Example: first-time, small flat, away 10h</button>
-<button class="secondary" onclick="preset('active')">Example: active, big house, experienced</button>
-<button class="secondary" onclick="preset('senior')">Example: calm home, wants a senior</button></p>
-<div id="matchResults"></div>
+<label>Description <textarea id="ls_desc" rows="2">Bao is a senior dog on daily medication.</textarea></label>
+<p><button onclick="scoreLongstay()">Score long-stay risk</button></p>
+<div id="lsResult" aria-live="polite"></div>
 </section>
 
-<section style="margin-top:28px"><h2>2 · Fundraising — personalised ask</h2><div id="cards" class="grid"></div><p id="msg"></p></section>
-</main><script>
-// Match model weights exported from ml/match_model.json (synthetic-data prototype).
-const W=[-0.9155343993493906,0.512743753037729,0.1230970785048848,0.16387999007974455,0.0690872465356061,-0.04292302445666916,-0.25700348058291483,0.36359429783624375,-0.11759724669728056,0.936610380917447];
-const FEATURES=["energy_gap","size_fit","experience_fit","alone_fit","affection_match","grooming_fit","age_fit","medical_fit"];
-const REASONS={energy_gap:"activity level is close to yours",size_fit:"size fits your home",experience_fit:"care needs match your experience",alone_fit:"copes with your hours away from home",affection_match:"affection level matches what you asked for",grooming_fit:"grooming needs fit your routine",age_fit:"age fits your preference",medical_fit:"medical needs are within what you can support"};
-const CATALOG=[
-{id:"demo-milo",name:"Milo",species:"cat",size:.2,energy:.6,affection:.8,grooming:.3,age:2,medical:.9,anxiety:.3,exp:.7,blurb:"Young cat recovering from surgery; needs medication and an experienced home."},
-{id:"demo-luna",name:"Luna",species:"dog",size:.5,energy:.7,affection:.9,grooming:.5,age:1,medical:.2,anxiety:.6,exp:.4,blurb:"Playful young dog, very affectionate, still learning to be alone."},
-{id:"demo-bao",name:"Bao",species:"dog",size:.4,energy:.3,affection:.7,grooming:.4,age:9,medical:.8,anxiety:.4,exp:.6,blurb:"Calm senior dog on daily medication; long-stay, sponsorship priority."},
-{id:"demo-kiki",name:"Kiki",species:"cat",size:.2,energy:.4,affection:.5,grooming:.8,age:4,medical:.1,anxiety:.1,exp:.2,blurb:"Independent long-haired cat; fine alone, needs regular brushing."},
-{id:"demo-rex",name:"Rex",species:"dog",size:.9,energy:.95,affection:.6,grooming:.3,age:3,medical:.1,anxiety:.8,exp:.8,blurb:"Large, high-energy dog; needs space, exercise and an experienced owner."},
-{id:"demo-momo",name:"Momo",species:"cat",size:.25,energy:.25,affection:.95,grooming:.6,age:7,medical:.4,anxiety:.5,exp:.3,blurb:"Gentle senior lap cat; wants company and a quiet home."},
-{id:"demo-peanut",name:"Peanut",species:"dog",size:.3,energy:.55,affection:.75,grooming:.35,age:5,medical:.3,anxiety:.35,exp:.35,blurb:"Easy-going small dog, good first pet for a flat."},
-{id:"demo-ash",name:"Ash",species:"cat",size:.22,energy:.85,affection:.45,grooming:.25,age:1,medical:.15,anxiety:.2,exp:.45,blurb:"Energetic young cat who needs play sessions and scratching posts."}];
-const $=id=>document.getElementById(id);
-function label(v,words){return words[Math.min(words.length-1,Math.floor(v/100*words.length))]}
-function syncLabels(){
- $("activityV").textContent=label(+$("activity").value,["calm","moderate","active","very active"]);
- $("expV").textContent=label(+$("experience").value,["first-time","some","experienced","very experienced"]);
- $("aloneV").textContent=$("alone").value;
- $("affV").textContent=label(+$("affection").value,["independent","friendly","cuddly","velcro"]);
- $("groomV").textContent=label(+$("grooming").value,["minimal","moderate","happy to groom"]);
- $("ageV").textContent=$("age").value;
- $("medV").textContent=label(+$("medical").value,["none","some","daily medication OK","complex care OK"]);
-}
-document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",syncLabels));syncLabels();
-function preset(kind){
- const p={first:{allergy:"",home:"0.25",activity:35,experience:5,alone:10,affection:70,grooming:40,age:3,medical:10},
- active:{allergy:"",home:"0.9",activity:90,experience:85,alone:4,affection:60,grooming:60,age:2,medical:60},
- senior:{allergy:"dog",home:"0.55",activity:20,experience:50,alone:3,affection:90,grooming:70,age:8,medical:70}}[kind];
- for(const k in p)$(k).value=p[k];syncLabels();runMatch();
-}
-function adopter(){return{allergy:$("allergy").value||null,home_size:+$("home").value,activity:+$("activity").value/100,
- experience:+$("experience").value/100,hours_alone:+$("alone").value,affection_wanted:+$("affection").value/100,
- grooming_tolerance:+$("grooming").value/100,preferred_age:+$("age").value,medical_capacity:+$("medical").value/100}}
-function violations(a,an){const out=[];
- if(a.allergy===an.species)out.push("allergy: you are allergic to "+an.species+"s");
- if(a.hours_alone>=10&&an.anxiety>=0.7)out.push("alone time: high separation anxiety vs 10+ hours alone");
- if(a.experience<0.25&&an.exp>=0.7)out.push("experience: first-time adopter vs high care needs");
- if(an.size-a.home_size>=0.5)out.push("home size: animal far too large for the home");
- return out}
-function feats(a,an){return[1-Math.abs(a.activity-an.energy),1-Math.max(0,an.size-a.home_size),
- 1-Math.max(0,an.exp-a.experience),1-an.anxiety*Math.min(a.hours_alone/12,1),
- 1-Math.abs(a.affection_wanted-an.affection),1-Math.max(0,an.grooming-a.grooming_tolerance),
- 1-Math.min(Math.abs(a.preferred_age-an.age)/10,1),1-Math.max(0,an.medical-a.medical_capacity)]}
-function runMatch(){
- const a=adopter(),ranked=[],excluded=[];
- for(const an of CATALOG){const v=violations(a,an);
-  if(v.length){excluded.push({an,v});continue}
-  const f=feats(a,an);let z=W[0]+W[9]*f[0]*f[3];
-  f.forEach((x,i)=>z+=W[i+1]*x);
-  const score=1/(1+Math.exp(-z));
-  const reasons=f.map((x,i)=>[FEATURES[i],W[i+1]*x]).sort((x,y)=>y[1]-x[1]).slice(0,3).map(r=>REASONS[r[0]]);
-  ranked.push({an,score,reasons})}
- ranked.sort((x,y)=>y.score-x.score);
- let html="<h3>Your ranked matches</h3>";
- if(!ranked.length)html+="<p>No animal passes your hard constraints — try relaxing one input above; in production the shelter would suggest a foster or waitlist instead of forcing a bad match.</p>";
- html+='<div class="grid">'+ranked.map((r,i)=>`<article class="card"><span class="tag">#${i+1} match</span><span class="tag">${r.an.species}</span><span class="tag">${r.an.age} yrs</span>
- <h3>${r.an.name} <span class="note">(fictional demo)</span></h3><p>${r.an.blurb}</p>
- <p class="score">${Math.round(r.score*100)}% match</p>
- <p><b>Why:</b> ${r.reasons.join("; ")}.</p>
- <p class="note">Next step: request a meet-and-greet; the shelter confirms profile accuracy and does its own screening — the model ranks, humans decide.</p>
- <button onclick="nextStep('${r.an.name}','meet')">Request meet-and-greet (demo)</button>
- <button class="secondary" onclick="nextStep('${r.an.name}','sponsor')">Sponsor ${r.an.name} instead (demo)</button></article>`).join("")+"</div>";
- if(excluded.length)html+="<h3>Excluded by your hard constraints</h3>"+excluded.map(e=>`<p class="excluded"><b>${e.an.name}</b> (${e.an.species}) — ${e.v.join("; ")}. Shown so you can see and correct the logic, not hidden.</p>`).join("");
- html+='<p class="note">Match model is a synthetic-data prototype (holdout AUC 0.62, pipeline check only); animal-side adoptability is validated on real data (AUC 0.773). Compatibility itself needs pilot outcome data — see the pilot plan linked above.</p><p id="matchMsg"></p>';
- $("matchResults").innerHTML=html;
-}
-function nextStep(name,kind){$("matchMsg").textContent=kind==="meet"
- ?`Demo: meet-and-greet request for ${name} recorded. In production the shelter would reply with times and screening questions; no real request was sent.`
- :`Demo: sponsorship for ${name} started below in the fundraising engine. No real payment was processed.`}
-runMatch();
+<section class="card" id="campaigns">
+<span class="tag real">Order: real-data long-stay risk</span>
+<span class="tag synth">Ask amounts: synthetic-data prototype</span>
+<h2>2 · Fundraising campaigns, in priority order</h2>
+<p class="note">Campaigns are sorted by long-stay risk, highest first, so sponsorship
+asks reach the animals most likely to wait. Suggested amounts come from the
+synthetic-data donation prototype (pipeline check only). Checkout is simulated;
+production must disclose platform and payment fees before donating.</p>
+<div id="cards" class="grid"></div><p id="msg" aria-live="polite"></p>
+</section>
 
-const CAMPAIGNS=[{id:"demo-milo",animal:"Milo (fictional demo)",need:"Emergency vet care",goal:1800,raised:1240,ask:120,conv:43.5},
-{id:"demo-luna",animal:"Luna (fictional demo)",need:"Food and vaccination",goal:900,raised:610,ask:120,conv:34.5},
-{id:"demo-bao",animal:"Bao (fictional demo)",need:"Senior care and medication",goal:1500,raised:430,ask:120,conv:38.4}];
-$("cards").innerHTML=CAMPAIGNS.map(c=>{const pct=Math.round(c.raised/c.goal*100);
-return `<article class="card"><h3>${c.animal}</h3><p>${c.need}</p><div class="bar"><div class="fill" style="width:${pct}%"></div></div>
-<p>RM ${c.raised} of RM ${c.goal} (${pct}%)</p><p><b>AI recommended ask: RM ${c.ask}</b><br>Predicted conversion ${c.conv}% (synthetic-data prototype)</p>
-<button onclick="donate(${c.ask})">Donate RM ${c.ask} (demo)</button></article>`}).join("");
-function donate(amount){$("msg").textContent=`Simulated donation of RM ${amount} complete (static demo). No real payment was processed.`}
+<section class="card" id="match">
+<span class="tag synth">Synthetic-data prototype</span>
+<h2>3 · Adoption matching</h2>
+<p class="note">Hard constraints exclude unsuitable animals first; the rest are ranked
+with reasons. Match scores are a synthetic-data prototype with a fictional catalog —
+compatibility itself still needs pilot outcome data.</p>
+<div class="formgrid">
+<label>Allergy <select id="m_allergy"><option value="">None</option><option value="cat">Cats</option><option value="dog">Dogs</option></select></label>
+<label>Hours animal alone per day <input id="m_alone" type="number" value="10" min="0" max="16"></label>
+<label>Activity (0–100) <input id="m_activity" type="range" min="0" max="100" value="40"></label>
+<label>Home size (0–100) <input id="m_home" type="range" min="0" max="100" value="50"></label>
+<label>Experience (0–100) <input id="m_exp" type="range" min="0" max="100" value="40"></label>
+<label>Preferred age (years) <input id="m_age" type="number" value="3" min="0"></label>
+</div>
+<p><button onclick="runMatch()">Find my matches</button></p>
+<div id="matchResults" aria-live="polite"></div>
+</section>
+<p class="note">Code &amp; notebook: <a href="https://github.com/Tong-Xiao17/furfund-ai">github.com/Tong-Xiao17/furfund-ai</a></p>
+</main><script>
+// Long-stay model weights exported from ml/longstay_model.json (real historical
+// PetFinder.my data, Kaggle-hosted; deployed logistic AUC 0.670, ensemble 0.678).
+const LS={"weights": [-0.0067, 0.516157, 0.079791, -0.099347, 0.007672, -0.116117, -0.014996, -0.163629, -0.11383, 0.053226, 0.152678, -0.068162, -0.073149, -0.127522, 0.016041, 0.160379, -0.045476, 0.135601, 0.465315, 0.062753, -0.003686, 0.00125, -0.014613, -0.073475, -0.067964, 0.038786, -0.101351, -0.086807, 0.016041, 0.034227, -0.02827, -0.052271, -0.020639, -0.043653, 0.047967], "mu": [1.784983, 0.67934, 3.889215, 0.05676, 3.688366, 0.160942, 0.542386, 0.369239, 0.393384, 0.20683, 0.965651, 0.08624, 0.054959, 0.495365, 0.862091, 1.021891, 1.52459, 0.395318, 0.24238, 0.083906, 0.022811, 0.019743, 0.017608, 0.01474, 0.013673, 0.012673, 0.011139, 0.495365, 0.250117, 0.063163, 0.058961, 0.045621, 0.044487, 0.042286], "sd": [1.020105, 1.654078, 3.487694, 0.346173, 1.045036, 0.367477, 0.4982, 0.482599, 0.488501, 0.405032, 0.182125, 0.280718, 0.2279, 0.499979, 0.355822, 1.252992, 1.642224, 0.488919, 0.428523, 0.277247, 0.149299, 0.139114, 0.131523, 0.120511, 0.11613, 0.111857, 0.10495, 0.499979, 0.43308, 0.243256, 0.235551, 0.208662, 0.206175, 0.201242], "categories": {"breed": [{"code": 307, "name": "Mixed Breed"}, {"code": 266, "name": "Domestic Short Hair"}, {"code": 265, "name": "Domestic Medium Hair"}, {"code": 299, "name": "Tabby"}, {"code": 264, "name": "Domestic Long Hair"}, {"code": 292, "name": "Siamese"}, {"code": 285, "name": "Persian"}, {"code": 141, "name": "Labrador Retriever"}, {"code": 205, "name": "Shih Tzu"}, {"code": 179, "name": "Poodle"}], "color": [{"code": 1, "name": "Black"}, {"code": 2, "name": "Brown"}, {"code": 3, "name": "Golden"}, {"code": 5, "name": "Cream"}, {"code": 6, "name": "Gray"}, {"code": 7, "name": "White"}, {"code": 4, "name": "Yellow"}]}};
+const LS_FEATURES=["age_months_log","fee_log","photo_amt","video_amt","desc_words_log","desc_has_exclaim","is_dog","is_male","vaccinated_yes","sterilized_yes","healthy","size_large","fur_long","color_black","quantity_log","age_x_dog","photo_x_desc"];
+const REASON_LABELS={age_months_log:["older animals wait longer","young age helps adoption"],fee_log:["higher adoption fee","low or no adoption fee"],photo_amt:["few photos on the listing","plenty of photos on the listing"],video_amt:["video profile associated with longer stays","video profile associated with faster adoption"],desc_words_log:["short description","detailed description"],desc_has_exclaim:["description tone","engaging description tone"],is_dog:["dogs wait longer than cats in this data","cats are adopted faster in this data"],is_male:["gender profile associated with longer stays","gender profile associated with faster adoption"],vaccinated_yes:["vaccination profile associated with longer stays","vaccination profile associated with faster adoption"],sterilized_yes:["sterilisation profile associated with longer stays","sterilisation profile associated with faster adoption"],healthy:["health profile associated with longer stays","health profile associated with faster adoption"],size_large:["size profile associated with longer stays","size profile associated with faster adoption"],fur_long:["long fur needs more grooming","shorter fur, easier care"],color_black:["black coat is overlooked in listings","coat colour is not a barrier here"],quantity_log:["listed as a group, harder to place","single-animal listing"],age_x_dog:["age and species combination associated with longer stays","age and species combination associated with faster adoption"],photo_x_desc:["photos and description together are thin","photos plus description tell the story well"]};
+const $=id=>document.getElementById(id);
+function lsFeatures(a){
+ const age=Math.max(+a.age_months||0,0),fee=Math.max(+a.fee_rm||0,0),photos=Math.max(+a.photo_amt||0,0),videos=Math.max(+a.video_amt||0,0);
+ const desc=String(a.description||""),words=desc.trim()?desc.trim().split(/\s+/).length:0;
+ const isDog=a.species==="dog"?1:0,ageLog=Math.log1p(age),descLog=Math.log1p(words);
+ const x=[ageLog,Math.log1p(fee),photos,videos,descLog,desc.includes("!")?1:0,isDog,a.gender==="male"?1:0,
+  a.vaccinated==="yes"?1:0,a.sterilized==="yes"?1:0,a.health==="healthy"?1:0,
+  ["large","extra_large"].includes(a.maturity_size)?1:0,a.fur_length==="long"?1:0,
+  String(a.color||"").toLowerCase()==="black"?1:0,Math.log1p(Math.max(+a.quantity||1,1)),ageLog*isDog,photos*descLog/10];
+ const names=[...LS_FEATURES];
+ for(const key of ["breed","color"]){
+  const chosen=String(a[key]||"").trim().toLowerCase();
+  for(const cat of LS.categories[key]){x.push(chosen===cat.name.toLowerCase()?1:0);names.push(key+"="+cat.name);}
+ }
+ return{x,names};
+}
+function scoreAnimal(a){
+ const{x,names}=lsFeatures(a);let logit=LS.weights[0];const contrib=[];
+ for(let i=0;i<names.length;i++){const c=LS.weights[i+1]*(x[i]-LS.mu[i])/LS.sd[i];logit+=c;
+  if(!((names[i].startsWith("breed=")||names[i].startsWith("color="))&&x[i]===0))contrib.push([names[i],c]);}
+ const risk=1/(1+Math.exp(-logit));
+ const label=(name,idx)=>{if(REASON_LABELS[name])return REASON_LABELS[name][idx];
+  const[kind,...rest]=name.split("=");const v=rest.join("=");
+  return kind+" ("+v+") associated with "+(idx===0?"longer stays":"faster adoption");};
+ contrib.sort((p,q)=>q[1]-p[1]);
+ return{risk,band:risk>=0.65?"high":risk>=0.45?"medium":"lower",
+  raises:contrib.filter(c=>c[1]>0.02).slice(0,3).map(c=>label(c[0],0)),
+  lowers:contrib.filter(c=>c[1]<-0.02).slice(-2).reverse().map(c=>label(c[0],1))};
+}
+function formAnimal(){return{species:$('ls_species').value,age_months:+$('ls_age').value,fee_rm:+$('ls_fee').value,
+ photo_amt:+$('ls_photos').value,video_amt:+$('ls_videos').value,gender:$('ls_gender').value,
+ vaccinated:$('ls_vacc').value,sterilized:$('ls_ster').value,health:$('ls_health').value,
+ maturity_size:$('ls_size').value,fur_length:$('ls_fur').value,color:$('ls_color').value,
+ description:$('ls_desc').value,quantity:1,breed:$('ls_breed').value};}
+function scoreLongstay(){
+ const d=scoreAnimal(formAnimal());
+ $('lsResult').innerHTML='<p class="risk">'+Math.round(d.risk*100)+'% long-stay risk ('+d.band+')</p>'
+  +'<p>Estimated probability this animal waits more than 30 days to be adopted (or is not adopted), based on historical PetFinder.my listings.</p>'
+  +'<p><b>Main reasons raising risk:</b></p><ul>'+d.raises.map(r=>'<li>'+r+'</li>').join('')+'</ul>'
+  +(d.lowers.length?'<p><b>What helps:</b></p><ul>'+d.lowers.map(r=>'<li>'+r+'</li>').join('')+'</ul>':'')
+  +'<p><b>Fundraising decision:</b> '+(d.band==="high"?"Priority sponsorship target: show this animal first in fundraising asks.":d.band==="medium"?"Standard fundraising order; keep monitoring.":"Lower long-stay risk; standard ask is fine.")+'</p>'
+  +'<p class="note">Real historical data model (deployed logistic AUC 0.670; ensemble 0.678; n=14,993). Not synthetic.</p>';
+}
+// Campaigns: order by real-data long-stay risk; ask amounts are the synthetic prototype's.
+const CAMPAIGNS=[
+ {id:"demo-milo",animal:"Milo (fictional demo)",need:"Emergency vet care",goal:1800,raised:1240,ask:120,conv:43.5,
+  profile:{species:"cat",age_months:24,fee_rm:0,photo_amt:3,video_amt:0,description:"Milo needs urgent surgery and a quiet foster home.",gender:"male",vaccinated:"yes",sterilized:"yes",health:"minor",maturity_size:"small",fur_length:"short",color:"orange",quantity:1}},
+ {id:"demo-luna",animal:"Luna (fictional demo)",need:"Food and vaccination",goal:900,raised:610,ask:120,conv:34.5,
+  profile:{species:"dog",age_months:12,fee_rm:100,photo_amt:6,video_amt:1,description:"Luna is a cheerful young dog who loves people, walks, and learning new tricks every day!",gender:"female",vaccinated:"yes",sterilized:"yes",health:"healthy",maturity_size:"medium",fur_length:"short",color:"Brown",quantity:1}},
+ {id:"demo-bao",animal:"Bao (fictional demo)",need:"Senior care and medication",goal:1500,raised:430,ask:120,conv:38.4,
+  profile:{species:"dog",age_months:108,fee_rm:0,photo_amt:2,video_amt:0,description:"Bao is a senior dog on daily medication.",gender:"male",vaccinated:"yes",sterilized:"yes",health:"minor",maturity_size:"large",fur_length:"medium",color:"Black",quantity:1}}];
+function loadCampaigns(){
+ const scored=CAMPAIGNS.map(c=>({...c,ls:scoreAnimal(c.profile)})).sort((a,b)=>b.ls.risk-a.ls.risk);
+ $('cards').innerHTML=scored.map((c,i)=>{const pct=Math.round(c.raised/c.goal*100);
+  return '<article class="card" style="margin-top:0"><span class="tag real">Priority #'+(i+1)+'</span>'
+  +'<span class="tag">'+Math.round(c.ls.risk*100)+'% long-stay risk</span>'
+  +'<h3>'+c.animal+'</h3><p>'+c.need+'</p>'
+  +'<p class="note">Why this priority: '+c.ls.raises.join('; ')+'</p>'
+  +'<div class="bar"><div class="fill" style="width:'+pct+'%"></div></div>'
+  +'<p>RM '+c.raised+' of RM '+c.goal+' ('+pct+'%)</p>'
+  +'<p><b>Suggested ask: RM '+c.ask+'</b> (synthetic-data prototype)<br>Predicted conversion '+c.conv+'%</p>'
+  +'<button onclick="donate('+c.ask+')">Donate RM '+c.ask+' (demo)</button></article>'}).join('');
+}
+function donate(amount){$('msg').textContent='Simulated donation of RM '+amount+' complete. No real payment was processed; production must disclose platform and payment fees before donating.'}
+// Adoption matching: synthetic-data prototype weights from ml/match_model.json.
+const MW=[-0.9155343993493906,0.512743753037729,0.1230970785048848,0.16387999007974455,0.0690872465356061,-0.04292302445666916,-0.25700348058291483,0.36359429783624375,-0.11759724669728056,0.936610380917447];
+const CATALOG=[
+ {name:"Milo",species:"cat",size:.2,energy:.6,affection:.8,grooming:.3,age:2,medical:.9,anxiety:.3,exp:.7},
+ {name:"Luna",species:"dog",size:.5,energy:.7,affection:.9,grooming:.5,age:1,medical:.2,anxiety:.6,exp:.4},
+ {name:"Bao",species:"dog",size:.4,energy:.3,affection:.7,grooming:.4,age:9,medical:.8,anxiety:.4,exp:.6},
+ {name:"Kiki",species:"cat",size:.2,energy:.4,affection:.5,grooming:.8,age:4,medical:.1,anxiety:.1,exp:.2},
+ {name:"Rex",species:"dog",size:.9,energy:.95,affection:.6,grooming:.3,age:3,medical:.1,anxiety:.8,exp:.8},
+ {name:"Momo",species:"cat",size:.25,energy:.25,affection:.95,grooming:.6,age:7,medical:.4,anxiety:.5,exp:.3}];
+function runMatch(){
+ const a={allergy:$('m_allergy').value||null,hours_alone:+$('m_alone').value,activity:+$('m_activity').value/100,
+  home_size:+$('m_home').value/100,experience:+$('m_exp').value/100,preferred_age:+$('m_age').value,
+  affection_wanted:.7,grooming_tolerance:.5,medical_capacity:.5};
+ const ranked=[],excluded=[];
+ for(const an of CATALOG){const v=[];
+  if(a.allergy===an.species)v.push("allergy: adopter is allergic to "+an.species+"s");
+  if(a.hours_alone>=10&&an.anxiety>=0.7)v.push("alone time: high separation anxiety vs 10+ hours alone");
+  if(a.experience<0.25&&an.exp>=0.7)v.push("experience: first-time adopter vs high care needs");
+  if(an.size-a.home_size>=0.5)v.push("home size: animal far too large for the home");
+  if(v.length){excluded.push({an,v});continue}
+  const f=[1-Math.abs(a.activity-an.energy),1-Math.max(0,an.size-a.home_size),1-Math.max(0,an.exp-a.experience),
+   1-an.anxiety*Math.min(a.hours_alone/12,1),1-Math.abs(a.affection_wanted-an.affection),
+   1-Math.max(0,an.grooming-a.grooming_tolerance),1-Math.min(Math.abs(a.preferred_age-an.age)/10,1),
+   1-Math.max(0,an.medical-a.medical_capacity)];
+  let z=MW[0]+MW[9]*f[0]*f[3];f.forEach((x,i)=>z+=MW[i+1]*x);
+  ranked.push({an,score:1/(1+Math.exp(-z))});}
+ ranked.sort((x,y)=>y.score-x.score);
+ $('matchResults').innerHTML='<p><b>Ranked matches</b> (synthetic-data prototype, fictional catalog)</p><ol>'
+  +ranked.map((r,i)=>'<li><b>#'+(i+1)+' '+r.an.name+'</b> — '+Math.round(r.score*100)+'% match</li>').join('')+'</ol>'
+  +(excluded.length?'<p><b>Excluded by hard constraints</b></p><ul>'+excluded.map(e=>'<li>'+e.an.name+': '+e.v.join('; ')+'</li>').join('')+'</ul>':'')
+  +'<p class="note">Synthetic-data prototype (pipeline check only); compatibility needs pilot outcome data.</p>';
+}
+scoreLongstay();loadCampaigns();runMatch();
 </script></body></html>

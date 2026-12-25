@@ -1,8 +1,8 @@
 # FurFund AI 成本模型：每 1,000 位活躍使用者／月（第 3 輪，2026-12-25）
 
-結論先講：以按量付費的 serverless 架構估算，**變動成本約 US$0.02／1,000
+結論先講：以按量付費的 serverless 架構估算，**變動成本約 US$0.032／1,000
 活躍使用者／月**；就算把固定成本（網域、log、監控）全攤在只有 1,000
-位使用者的月份，總額也約 **US$1.1／月**，遠低於 Writeup 寫的
+位使用者的月份，總額也約 **US$1.03／月**，遠低於 Writeup 寫的
 「under US$5 per 1,000 active users per month」。US$5 是保守上限，
 不是貼近實際的估計。以下單價為 2026-12-25 查閱的 AWS 官方定價頁
 （us-east-1、未稅），用量為明示假設，皆屬估計。
@@ -14,9 +14,9 @@
   ＋3 次推論 API（募款建議、媒合排名、長住風險各 1 次）
   → 推論請求 12,000 次／月。
 - 推論是 JSON 權重的邏輯迴歸＋淺層 boosting；本機實測
-  ml/model.py predict 約 0.04 ms／次（2026-12-25，2,000 次平均）。
+  ml/model.py predict 約 0.04–0.14 ms／次（2026-12-25 兩次實測，2,000 次平均，視機器負載）。
   成本估計保守取 Lambda 256 MB、每次 100 ms（含冷啟動攤提，
-  約 2,500 倍餘裕）。
+  約 700 倍以上餘裕）。
 - 每次推論回應約 2 KB；log 每請求約 1 KB。
 
 ## 單價（來源與日期）
@@ -64,4 +64,4 @@
 Writeup 現行句：「hosting and inference are estimated under US$5
 per 1,000 active users per month, excluding payment processing fees」
 — 與本算式一致且保守（實際估計約 US$0.03 變動＋固定攤提，
-最差情境約 US$1.1）。第 3 輪 Writeup 補上算式摘要，讓評審可複核。
+含固定攤提約 US$1.03）。第 3 輪 Writeup 補上算式摘要，讓評審可複核。
