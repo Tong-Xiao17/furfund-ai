@@ -52,6 +52,12 @@ Validated on 14,993 Kaggle-hosted historical PetFinder.my listings
 asks reach the animals most likely to wait. Suggested amounts come from the
 synthetic-data donation prototype (pipeline check only). Checkout is simulated;
 production must disclose platform and payment fees before donating.</p>
+<label>Donor type (synthetic-data prototype: first-time visitors are assumed
+more sensitive to high asks than returning donors)
+<select id="donor_type" onchange="loadCampaigns()">
+<option value="first_time">First-time visitor</option>
+<option value="returning">Returning donor</option>
+</select></label>
 <div id="cards" class="grid"></div><p id="msg" aria-live="polite"></p>
 </section>
 
@@ -92,7 +98,7 @@ async function scoreLongstay(){
   +'<p class="note">'+d.model.data_notice+' Trained on: '+d.model.trained_on+'</p>';
 }
 async function loadCampaigns(){
- const r=await fetch('/api/campaigns');const d=await r.json();
+ const r=await fetch('/api/campaigns?donor_type='+$('donor_type').value);const d=await r.json();
  $('cards').innerHTML=d.campaigns.map(c=>{const rec=c.recommendation.recommended;
   const pct=Math.round(c.raised_rm/c.goal_rm*100);
   const reasons=c.longstay.reasons_raising_risk.map(x=>x.reason).join('; ');
@@ -103,7 +109,7 @@ async function loadCampaigns(){
   +'<div class="bar"><div class="fill" style="width:'+pct+'%"></div></div>'
   +'<p>RM '+c.raised_rm+' of RM '+c.goal_rm+' ('+pct+'%)</p>'
   +'<p><b>Suggested ask: RM '+rec.ask_amount_rm+'</b> (synthetic-data prototype)<br>'
-  +'Predicted conversion '+(rec.conversion_probability*100).toFixed(1)+'% · expected value RM '+rec.expected_value_rm+'</p>'
+  +'Predicted conversion '+(rec.conversion_probability*100).toFixed(1)+'% (synthetic data) · expected value RM '+rec.expected_value_rm+'</p>'
   +'<button onclick="donate(\''+c.id+'\','+rec.ask_amount_rm+')">Donate RM '+rec.ask_amount_rm+' (demo)</button></article>'}).join('');
 }
 async function donate(id,amount){
