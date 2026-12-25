@@ -36,7 +36,12 @@ variants come from a clearly labelled synthetic-data prototype that
 scores urgency, medical need, story and photo quality, social proof,
 donor affinity, channel, timing, and senior status, choosing the ask
 with the highest expected value (predicted conversion × amount) from a
-capped RM10–120 set. Planned for production, not yet built: an
+capped RM10–120 set. A donor-type selector (first-time visitor vs
+returning donor) changes the suggested amount under an assumed
+price-sensitivity structure — first-time visitors assumed more sensitive
+to high asks, returning donors less — while campaign order remains
+long-stay risk only. That structure is a synthetic-data assumption for
+the pilot A/B test to check, not a measured donor effect. Planned for production, not yet built: an
 urgent-case override, a reserved impression share for hard-to-place
 animals, verified shelter/rescuer accounts, rate limits, and bot
 checks. Checkout is simulated, with fees disclosed before any real
@@ -92,7 +97,12 @@ black-coated animals (0.773) remain rankable.
 
 **What this does not prove.** No public donor-level dataset exists, so
 donor conversion personalisation is still validated only on clearly
-labelled synthetic sessions (AUC 0.73, pipeline check only), and
+labelled synthetic sessions (AUC 0.724, log loss 0.454 vs 0.508 for the
+prevalence baseline, pipeline check only). The suggested amounts are a
+demonstration on that synthetic data: they vary by donor type because
+the generator assumes first-time visitors are more price-sensitive than
+returning donors, so the variation shows the mechanism works, not that
+real donors behave this way. And
 adopter–animal compatibility needs adopter outcome data we do not have.
 Production training would use consented first-party campaign outcomes
 from pilot shelters, recalibrated on a schedule, monitored for drift,
@@ -107,8 +117,8 @@ The success metric is incremental net funds per 1,000 visitors after
 all fees, measured by A/B test, not model AUC. Even a small conversion
 gain matters at shelter scale: a campaign page with 10,000 monthly
 visitors converting at 2% with a US$25 average gift raises US$5,000;
-a 10% relative lift is US$500 a month — roughly a month of food for a
-small shelter — without asking any donor for more than they were
+a 10% relative lift is US$500 a month, without asking any donor for more
+than they were
 willing to give. The models are tiny CPU models (logistic regression
 plus shallow boosting, exported as JSON): hosting and inference are
 estimated under **US$5 per 1,000 active users per month**, excluding
@@ -157,8 +167,8 @@ compatibility; cold-start shelters have no history to personalise from;
 identity verification and payment compliance must be solved with a
 licensed provider before real money moves; and matching quality depends
 on shelters keeping animal profiles accurate. Next steps, in order:
-(1) record the 3-minute walkthrough and submit; (2) recruit pilot
-shelters per the plan above; (3) run the A/B tests; (4) add
-calibration, drift, and fairness monitoring before scaling. FurFund
+(1) recruit pilot shelters per the plan above; (2) run the A/B tests,
+including whether the assumed donor-type price sensitivity holds;
+(3) add calibration, drift, and fairness monitoring before scaling. FurFund
 AI's bet is simple: shelters do not need louder asks — they need the
 right ask, to the right person, for the right animal.
