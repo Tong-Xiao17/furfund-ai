@@ -1,3 +1,5 @@
+> **Superseded (2026-12-25):** this v1 draft is kept for history only. The current text is `docs/writeup-final.md` (synthetic AUC 0.724, donor-type selector). Numbers and wording below are outdated; do not submit this draft.
+
 # FurFund AI — Personalised Digital Fundraising and Adoption Matching for Animal Shelters
 
 *Writeup draft v1, 2026-12-24. Target ≤1,500 words. All metrics below are
