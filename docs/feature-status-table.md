@@ -22,7 +22,7 @@
 | 領養媒合：問卷→硬性排除（附原因）→排名（附理由） | 已做出來（合成資料示範，畫面已標示） | `ml/match.py` `rank_matches()`／`hard_constraint_violations()`；`POST /api/match`；首頁第三區 |
 | 媒合分數結合動物端 adoptability prior | 規劃中 | Austin 驗證已做（見上），但未接進 `rank_matches()` |
 | 媒合成功回流募款（領養者變捐款者） | 規劃中 | 無程式；Writeup 已標 planned |
-| 合成資料指標（募款 AUC 0.7276、媒合 AUC 0.6211） | 已做出來，僅管線檢查 | `ml/model.json`、`ml/match_model.json`；畫面／影片稿／Writeup 皆標 synthetic |
+| 合成資料指標（募款 AUC 0.7236（第 8 輪新模型）、媒合 AUC 0.6211） | 已做出來，僅管線檢查 | `ml/model.json`、`ml/match_model.json`；畫面／影片稿／Writeup 皆標 synthetic |
 | 每 1,000 使用者成本算式 | 已做出來 | `docs/cost-model.md`；Notebook 第 2 節可重算 |
 | 試點招募＋A/B test | 規劃中（尚未招募） | `docs/pilot-recruitment-plan.md`；Writeup 明示 no pilot recruited yet |
 | 校準／漂移／公平監測 | 規劃中 | 無程式；Writeup 列 next steps |
