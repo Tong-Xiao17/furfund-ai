@@ -85,12 +85,12 @@ young animals (≤6 months, AUC 0.649) remain hardest to rank.
 **Adoption outcome (matching prior).** Predicting adoption versus other
 outcomes from Austin intake features — age, species, sex/altered status,
 intake type and condition, breed group, colour, season — the same
-ensemble reaches AUC **0.773** (folds 0.770–0.782), log loss 0.559
+ensemble reaches AUC **0.776** (folds 0.767–0.783), log loss 0.556
 versus 0.671 baseline, top-decile lift 1.49. Predicted-probability
 quintiles separate real outcomes cleanly: adoption rate rises from
-21.4% in the lowest quintile to 88.5% in the highest. Cats (0.808)
-are more predictable than dogs (0.735); seniors (0.728) and
-black-coated animals (0.771) remain rankable.
+21.1% in the lowest quintile to 89.2% in the highest. Cats (0.811)
+are more predictable than dogs (0.737); seniors (0.731) and
+black-coated animals (0.773) remain rankable.
 
 **What this does not prove.** No public donor-level dataset exists, so
 donor conversion personalisation is still validated only on clearly
