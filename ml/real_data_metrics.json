@@ -1,95 +1,63 @@
 {
   "petfinder_longstay_risk": {
-    "dataset": "PetFinder.my mini (historical, organizer-permitted)",
-    "n": 11537,
+    "dataset": "PetFinder.my Adoption Prediction train.csv, Kaggle-hosted starter data of the AI Fur Good competition (historical; rules B.6 permit Kaggle-hosted historical PetFinder.my datasets)",
+    "source_path": "/kaggle/input/competitions/petfinder-ai-fur-good/petfinder-adoption-prediction/train/train.csv",
+    "source_sha256": "589f0edc5cac690b64e123528025f7a5a571ffa096f620260187917b1c7c6e2b",
+    "n": 14993,
     "target": "AdoptionSpeed>=3 (adopted after 30d or never)",
     "cv_fold_aucs": [
-      0.7145,
-      0.6682,
-      0.6714,
-      0.6755,
-      0.6882
+      0.6762,
+      0.6683,
+      0.6817,
+      0.68,
+      0.6838
     ],
     "model_oof": {
-      "auc": 0.683,
-      "log_loss": 0.6415,
-      "brier": 0.2251,
-      "top_decile_lift": 1.62,
-      "positive_rate": 0.4874
+      "auc": 0.6779,
+      "log_loss": 0.6456,
+      "brier": 0.2271,
+      "top_decile_lift": 1.614,
+      "positive_rate": 0.4973
     },
     "component_aucs": {
-      "logreg_auc": 0.6733,
-      "gbm_auc": 0.6761
+      "logreg_auc": 0.6696,
+      "gbm_auc": 0.6688
     },
-    "baseline_prevalence_log_loss": 0.6928,
-    "rule_baseline_auc": 0.5821,
+    "baseline_prevalence_log_loss": 0.6931,
+    "rule_baseline_auc": 0.5716,
     "subgroups": {
       "dog": {
-        "n": 6601,
-        "positive_rate": 0.527,
-        "auc": 0.6807
+        "n": 8132,
+        "positive_rate": 0.5365,
+        "auc": 0.681
       },
       "cat": {
-        "n": 4936,
-        "positive_rate": 0.4344,
-        "auc": 0.6751
+        "n": 6861,
+        "positive_rate": 0.4508,
+        "auc": 0.6681
       },
       "senior_age>60m": {
-        "n": 359,
-        "positive_rate": 0.585,
-        "auc": 0.6885
+        "n": 392,
+        "positive_rate": 0.5816,
+        "auc": 0.6896
       },
       "young_age<=6m": {
-        "n": 7369,
-        "positive_rate": 0.4215,
-        "auc": 0.6429
+        "n": 10214,
+        "positive_rate": 0.4445,
+        "auc": 0.6491
       },
       "black_coat": {
-        "n": 5241,
-        "positive_rate": 0.4875,
-        "auc": 0.6735
+        "n": 7427,
+        "positive_rate": 0.5009,
+        "auc": 0.6689
       },
       "fee_free": {
-        "n": 9572,
-        "positive_rate": 0.485,
-        "auc": 0.6799
+        "n": 12663,
+        "positive_rate": 0.4947,
+        "auc": 0.6754
       }
     },
-    "features": [
-      "age_months_log",
-      "fee_log",
-      "photo_amt",
-      "desc_words_log",
-      "desc_has_exclaim",
-      "is_dog",
-      "is_male",
-      "vaccinated_yes",
-      "sterilized_yes",
-      "healthy",
-      "size_large",
-      "fur_long",
-      "color_black",
-      "breed_mixed",
-      "age_x_dog",
-      "photo_x_desc",
-      "Breed1=Mixed Breed",
-      "Breed1=Domestic Short Hair",
-      "Breed1=Domestic Medium Hair",
-      "Breed1=Tabby",
-      "Breed1=Domestic Long Hair",
-      "Breed1=Siamese",
-      "Breed1=Shih Tzu",
-      "Breed1=Persian",
-      "Breed1=Labrador Retriever",
-      "Breed1=Poodle",
-      "Color1=Black",
-      "Color1=Brown",
-      "Color1=Golden",
-      "Color1=Cream",
-      "Color1=White",
-      "Color1=Gray",
-      "Color1=Yellow"
-    ]
+    "run": "Kaggle kernel rosanaaa/furfund-ai-round3-test, 2026-12-25 (round 3); supersedes petfinder-mini AUC 0.683 (n=11,537)"
   },
   "austin_adoption": {
     "dataset": "City of Austin Animal Center intakes+outcomes (open data)",
