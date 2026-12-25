@@ -82,7 +82,28 @@ compatibility itself still needs pilot outcome data.</p>
 // PetFinder.my data, Kaggle-hosted; deployed logistic AUC 0.670, ensemble 0.678).
 const LS={"weights": [-0.0067, 0.516157, 0.079791, -0.099347, 0.007672, -0.116117, -0.014996, -0.163629, -0.11383, 0.053226, 0.152678, -0.068162, -0.073149, -0.127522, 0.016041, 0.160379, -0.045476, 0.135601, 0.465315, 0.062753, -0.003686, 0.00125, -0.014613, -0.073475, -0.067964, 0.038786, -0.101351, -0.086807, 0.016041, 0.034227, -0.02827, -0.052271, -0.020639, -0.043653, 0.047967], "mu": [1.784983, 0.67934, 3.889215, 0.05676, 3.688366, 0.160942, 0.542386, 0.369239, 0.393384, 0.20683, 0.965651, 0.08624, 0.054959, 0.495365, 0.862091, 1.021891, 1.52459, 0.395318, 0.24238, 0.083906, 0.022811, 0.019743, 0.017608, 0.01474, 0.013673, 0.012673, 0.011139, 0.495365, 0.250117, 0.063163, 0.058961, 0.045621, 0.044487, 0.042286], "sd": [1.020105, 1.654078, 3.487694, 0.346173, 1.045036, 0.367477, 0.4982, 0.482599, 0.488501, 0.405032, 0.182125, 0.280718, 0.2279, 0.499979, 0.355822, 1.252992, 1.642224, 0.488919, 0.428523, 0.277247, 0.149299, 0.139114, 0.131523, 0.120511, 0.11613, 0.111857, 0.10495, 0.499979, 0.43308, 0.243256, 0.235551, 0.208662, 0.206175, 0.201242], "categories": {"breed": [{"code": 307, "name": "Mixed Breed"}, {"code": 266, "name": "Domestic Short Hair"}, {"code": 265, "name": "Domestic Medium Hair"}, {"code": 299, "name": "Tabby"}, {"code": 264, "name": "Domestic Long Hair"}, {"code": 292, "name": "Siamese"}, {"code": 285, "name": "Persian"}, {"code": 141, "name": "Labrador Retriever"}, {"code": 205, "name": "Shih Tzu"}, {"code": 179, "name": "Poodle"}], "color": [{"code": 1, "name": "Black"}, {"code": 2, "name": "Brown"}, {"code": 3, "name": "Golden"}, {"code": 5, "name": "Cream"}, {"code": 6, "name": "Gray"}, {"code": 7, "name": "White"}, {"code": 4, "name": "Yellow"}]}};
 const LS_FEATURES=["age_months_log","fee_log","photo_amt","video_amt","desc_words_log","desc_has_exclaim","is_dog","is_male","vaccinated_yes","sterilized_yes","healthy","size_large","fur_long","color_black","quantity_log","age_x_dog","photo_x_desc"];
-const REASON_LABELS={age_months_log:["older animals wait longer","young age helps adoption"],fee_log:["higher adoption fee","low or no adoption fee"],photo_amt:["few photos on the listing","plenty of photos on the listing"],video_amt:["video profile associated with longer stays","video profile associated with faster adoption"],desc_words_log:["short description","detailed description"],desc_has_exclaim:["description tone","engaging description tone"],is_dog:["dogs wait longer than cats in this data","cats are adopted faster in this data"],is_male:["gender profile associated with longer stays","gender profile associated with faster adoption"],vaccinated_yes:["vaccination profile associated with longer stays","vaccination profile associated with faster adoption"],sterilized_yes:["sterilisation profile associated with longer stays","sterilisation profile associated with faster adoption"],healthy:["health profile associated with longer stays","health profile associated with faster adoption"],size_large:["size profile associated with longer stays","size profile associated with faster adoption"],fur_long:["long fur needs more grooming","shorter fur, easier care"],color_black:["black coat is overlooked in listings","coat colour is not a barrier here"],quantity_log:["listed as a group, harder to place","single-animal listing"],age_x_dog:["age and species combination associated with longer stays","age and species combination associated with faster adoption"],photo_x_desc:["photos and description together are thin","photos plus description tell the story well"]};
+const NOT_CITED=new Set(["age_x_dog","photo_x_desc","color_black"]);
+function reasonText(name,value,mean,raises){
+ let state;
+ if(name==="age_months_log")state=value>=mean?"age above the typical listing age":"age below the typical listing age";
+ else if(name==="fee_log")state=value>=mean?"adoption fee above the typical listing":"adoption fee below the typical listing";
+ else if(name==="photo_amt")state=value>=mean?"more photos than a typical listing":"fewer photos than a typical listing";
+ else if(name==="video_amt")state=value>0?"video on the listing":"no video on the listing";
+ else if(name==="desc_words_log")state=value>=mean?"description longer than a typical listing":"description shorter than a typical listing";
+ else if(name==="desc_has_exclaim")state=value>0?"exclamation in the description":"no exclamation in the description";
+ else if(name==="is_dog")state=value>0?"dog profile":"cat profile";
+ else if(name==="is_male")state=value>0?"male profile":"female profile";
+ else if(name==="vaccinated_yes")state=value>0?"recorded as vaccinated":"not recorded as vaccinated";
+ else if(name==="sterilized_yes")state=value>0?"recorded as sterilised":"not recorded as sterilised";
+ else if(name==="healthy")state=value>0?"recorded as healthy":"not recorded as fully healthy";
+ else if(name==="size_large")state=value>0?"large size":"not large size";
+ else if(name==="fur_long")state=value>0?"long fur":"fur not recorded as long";
+ else if(name==="quantity_log")state=value>0.7?"listed as a group":"single-animal listing";
+ else if(name.startsWith("breed="))state="breed ("+name.slice(6)+")";
+ else if(name.startsWith("color="))state="coat colour ("+name.slice(6)+")";
+ else state=name;
+ return state+" \u2014 associated with "+(raises?"longer stays":"faster adoption")+" in this historical data";
+}
 const $=id=>document.getElementById(id);
 function lsFeatures(a){
  const age=Math.max(+a.age_months||0,0),fee=Math.max(+a.fee_rm||0,0),photos=Math.max(+a.photo_amt||0,0),videos=Math.max(+a.video_amt||0,0);
@@ -102,15 +123,12 @@ function lsFeatures(a){
 function scoreAnimal(a){
  const{x,names}=lsFeatures(a);let logit=LS.weights[0];const contrib=[];
  for(let i=0;i<names.length;i++){const c=LS.weights[i+1]*(x[i]-LS.mu[i])/LS.sd[i];logit+=c;
-  if(!((names[i].startsWith("breed=")||names[i].startsWith("color="))&&x[i]===0))contrib.push([names[i],c]);}
+  if(!NOT_CITED.has(names[i])&&!((names[i].startsWith("breed=")||names[i].startsWith("color="))&&x[i]===0))contrib.push([names[i],c,x[i],LS.mu[i]]);}
  const risk=1/(1+Math.exp(-logit));
- const label=(name,idx)=>{if(REASON_LABELS[name])return REASON_LABELS[name][idx];
-  const[kind,...rest]=name.split("=");const v=rest.join("=");
-  return kind+" ("+v+") associated with "+(idx===0?"longer stays":"faster adoption");};
  contrib.sort((p,q)=>q[1]-p[1]);
  return{risk,band:risk>=0.65?"high":risk>=0.45?"medium":"lower",
-  raises:contrib.filter(c=>c[1]>0.02).slice(0,3).map(c=>label(c[0],0)),
-  lowers:contrib.filter(c=>c[1]<-0.02).slice(-2).reverse().map(c=>label(c[0],1))};
+  raises:contrib.filter(c=>c[1]>0.02).slice(0,3).map(c=>reasonText(c[0],c[2],c[3],true)),
+  lowers:contrib.filter(c=>c[1]<-0.02).slice(-2).reverse().map(c=>reasonText(c[0],c[2],c[3],false))};
 }
 function formAnimal(){return{species:$('ls_species').value,age_months:+$('ls_age').value,fee_rm:+$('ls_fee').value,
  photo_amt:+$('ls_photos').value,video_amt:+$('ls_videos').value,gender:$('ls_gender').value,
@@ -120,7 +138,7 @@ function formAnimal(){return{species:$('ls_species').value,age_months:+$('ls_age
 function scoreLongstay(){
  const d=scoreAnimal(formAnimal());
  $('lsResult').innerHTML='<p class="risk">'+Math.round(d.risk*100)+'% long-stay risk ('+d.band+')</p>'
-  +'<p>Estimated probability this animal waits more than 30 days to be adopted (or is not adopted), based on historical PetFinder.my listings.</p>'
+  +'<p>Estimated probability this animal is not adopted within 30 days, based on historical PetFinder.my listings.</p>'
   +'<p><b>Main reasons raising risk:</b></p><ul>'+d.raises.map(r=>'<li>'+r+'</li>').join('')+'</ul>'
   +(d.lowers.length?'<p><b>What helps:</b></p><ul>'+d.lowers.map(r=>'<li>'+r+'</li>').join('')+'</ul>':'')
   +'<p><b>Fundraising decision:</b> '+(d.band==="high"?"Priority sponsorship target: show this animal first in fundraising asks.":d.band==="medium"?"Standard fundraising order; keep monitoring.":"Lower long-stay risk; standard ask is fine.")+'</p>'
@@ -172,10 +190,12 @@ function runMatch(){
    1-Math.max(0,an.grooming-a.grooming_tolerance),1-Math.min(Math.abs(a.preferred_age-an.age)/10,1),
    1-Math.max(0,an.medical-a.medical_capacity)];
   let z=MW[0]+MW[9]*f[0]*f[3];f.forEach((x,i)=>z+=MW[i+1]*x);
-  ranked.push({an,score:1/(1+Math.exp(-z))});}
+  const labels=["activity level fits","home size fits","experience fits","alone-time tolerance fits","affection level fits","grooming needs fit","preferred age is close","medical needs fit your capacity"];
+  const reasons=f.map((x,i)=>[x,labels[i]]).sort((p,q)=>q[0]-p[0]).slice(0,2).map(r=>r[1]);
+  ranked.push({an,score:1/(1+Math.exp(-z)),reasons});}
  ranked.sort((x,y)=>y.score-x.score);
  $('matchResults').innerHTML='<p><b>Ranked matches</b> (synthetic-data prototype, fictional catalog)</p><ol>'
-  +ranked.map((r,i)=>'<li><b>#'+(i+1)+' '+r.an.name+'</b> — '+Math.round(r.score*100)+'% match</li>').join('')+'</ol>'
+  +ranked.map((r,i)=>'<li><b>#'+(i+1)+' '+r.an.name+'</b> — '+Math.round(r.score*100)+'% match. Main reasons: '+r.reasons.join('; ')+'.</li>').join('')+'</ol>'
   +(excluded.length?'<p><b>Excluded by hard constraints</b></p><ul>'+excluded.map(e=>'<li>'+e.an.name+': '+e.v.join('; ')+'</li>').join('')+'</ul>':'')
   +'<p class="note">Synthetic-data prototype (pipeline check only); compatibility needs pilot outcome data.</p>';
 }
