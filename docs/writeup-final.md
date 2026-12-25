@@ -11,7 +11,7 @@ Small shelters and independent rescuers live on irregular donations. Every
 visitor to a campaign page sees the same generic ask — the same amount,
 the same text — whether they are a first-time visitor on a phone or a
 returning donor who adopted last year. Generic asks convert poorly, and
-shelters have no staff to run experiments. Meanwhile, 48.7% of historical
+shelters have no staff to run experiments. Meanwhile, 49.7% of historical
 PetFinder.my listings in our validation data waited more than 30 days to
 be adopted, or never were. Those long-stay animals are exactly the ones
 fundraising should target first — but a generic ask cannot tell who they
@@ -62,26 +62,25 @@ networks are the warmest future donors.
 
 ## Data science and validation
 
-We validate on real data, with honest scope. Two legal public sources,
-no live scraping: (1) the historical PetFinder.my mini dataset
-(11,537 listings; a simplified version of the Adoption Prediction
-competition data, used with the organisers' permission — the rules
-explicitly permit historical Kaggle-hosted PetFinder.my datasets);
-(2) City of Austin Animal Center intakes and outcomes, public open data
-(42,196 matched dog/cat records).
+We validate on real data, with honest scope. Two legal sources, no live
+scraping: (1) the Kaggle-hosted historical PetFinder.my Adoption
+Prediction starter dataset mounted by this competition (14,993 labelled
+profiles; rule B.6 explicitly permits historical PetFinder.my datasets
+hosted on Kaggle); (2) City of Austin Animal Center intakes and
+outcomes, public open data (42,196 matched dog/cat records).
 
 **Long-stay risk (fundraising targeting).** Predicting
-AdoptionSpeed ≥ 3 (adopted after 30 days or never; base rate 48.7%)
-from listing-time features — age, fee, photo count, description length,
-vaccination/sterilisation/health, size, breed and colour groups — an
-ensemble of L2 logistic regression and gradient boosting reaches
-5-fold cross-validated AUC **0.683** (folds 0.668–0.715), log loss
-0.642 versus 0.693 for the prevalence baseline, Brier 0.225, and
-top-decile lift 1.62. A simple rule baseline (older + fewer photos)
-reaches only AUC 0.582. Subgroup AUCs are consistent: dogs 0.681,
-cats 0.675, seniors 0.689, black-coated animals 0.67 — the model does
+AdoptionSpeed ≥ 3 (adopted after 30 days or never; base rate 49.7%)
+from listing-time features — age, fee, photo/video count, description
+length, vaccination/sterilisation/health, size, breed and colour
+groups — an ensemble of L2 logistic regression and gradient boosting
+reaches 5-fold cross-validated AUC **0.678** (folds 0.668–0.684), log
+loss 0.646 versus 0.693 for the prevalence baseline, Brier 0.227, and
+top-decile lift 1.61. A simple rule baseline (older + fewer photos)
+reaches only AUC 0.572. Subgroup AUCs are consistent: dogs 0.681,
+cats 0.668, seniors 0.690, black-coated animals 0.669 — the model does
 not collapse on the hard-to-place groups it is meant to help, though
-young animals (≤6 months, AUC 0.63) remain hardest to rank.
+young animals (≤6 months, AUC 0.649) remain hardest to rank.
 
 **Adoption outcome (matching prior).** Predicting adoption versus other
 outcomes from Austin intake features — age, species, sex/altered status,
@@ -115,8 +114,14 @@ small shelter — without asking any donor for more than they were
 willing to give. The models are tiny CPU models (logistic regression
 plus shallow boosting, exported as JSON): hosting and inference are
 estimated under **US$5 per 1,000 active users per month**, excluding
-payment processing fees, so margins stay healthy even for small
-shelters and the system qualifies as budget deployment.
+payment processing fees. The arithmetic (AWS list prices, checked
+2026-12-25; 4 visits/user/month, 3 inference calls/visit = 12,000
+requests): API Gateway 12,000×US$1.00/1M = US$0.012, Lambda requests
+US$0.002, Lambda compute 12,000×0.1s×0.25GB×US$0.0000167/GB-s =
+US$0.005, transfer and logs ≈ US$0.013 — about **US$0.03 variable
+cost**, or ≈US$1.03 including domain amortisation, per 1,000 users.
+US$5 is a conservative ceiling, so margins stay healthy even for
+small shelters (full model: `docs/cost-model.md`).
 
 ## Pilot plan: validating what public data cannot
 
