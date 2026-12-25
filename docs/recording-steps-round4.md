@@ -2,8 +2,9 @@
 
 總長目標 2:50 以內（上限 3:00）。旁白稿在 `docs/video-script-3min.md`，
 本頁只寫操作：每一幕按哪裡、輸入什麼值、停多久。
-錄影前先確認公開網站已同步第 4 輪（首頁第一區是 Long-stay risk、
-數字 0.678／0.670），否則畫面與旁白不一致，先不要錄。
+錄影前先確認公開網站已同步第 8 輪（首頁第一區是 Long-stay risk、
+數字 0.678／0.670，第二區有 Donor type 選單），否則畫面與旁白
+不一致，先不要錄。（本頁第 9 輪已更新金額步驟。）
 瀏覽器開公開 demo（或本機 `python3 app/server.py 8765` 後開
 http://127.0.0.1:8765），視窗拉到 1080p、縮放 100%、關通知。
 
@@ -28,8 +29,12 @@ http://127.0.0.1:8765），視窗拉到 1080p、縮放 100%、關通知。
 ## 第 3 幕 0:55–1:25 募款優先順序
 - 捲到第二區「2 · Fundraising campaigns」，停 3 秒看
   Priority #1 Bao（78%）→ #2 Milo（76%）→ #3 Luna（62%）。
-- 滑鼠指「Suggested ask: RM 120 (synthetic-data prototype)」停 3 秒。
-- 按第一張卡的「Donate RM 120 (demo)」，下方出現模擬捐款完成與
+- Donor type 維持 First-time visitor：三卡建議金額依序
+  RM50（Bao）／RM80（Milo）／RM50（Luna），滑鼠指第一張卡
+  「Suggested ask: RM50」與合成資料標示停 3 秒。
+- 把 Donor type 切成 Returning donor，三卡變為皆 RM120
+  （新模型計算值、合成假設），停 3 秒；再切回 First-time visitor。
+- 按第一張卡的「Donate RM50 (demo)」，下方出現模擬捐款完成與
   費用揭露文字，停 5 秒。
 
 ## 第 4 幕 1:25–1:55 領養媒合
