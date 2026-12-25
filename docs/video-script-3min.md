@@ -20,8 +20,8 @@ YouTube 用 Rosana 帳號、由她決定；本稿只交分鏡與旁白。
 
 ## 錄製素材清單（Rosana 決定後執行）
 
-- [ ] 本機 demo 螢幕錄影（桌機 1080p，三區各一鏡到底；先確認公開版已同步第 3 輪再錄，否則畫面與旁白不一致）
-- [ ] 指標圖卡：PetFinder.my ensemble AUC 0.678／rule 0.572／n=14,993；部署邏輯模型 AUC 0.670；Austin AUC 0.773（本機快照）／0.776（Kaggle 新跑）；合成 AUC 0.7276／0.6211 須標 pipeline check
+- [ ] 本機 demo 螢幕錄影（桌機 1080p，三區各一鏡到底；先確認公開版已同步第 8 輪（捐款者類型選單）再錄，否則畫面與旁白不一致）
+- [ ] 指標圖卡：PetFinder.my ensemble AUC 0.678／rule 0.572／n=14,993；部署邏輯模型 AUC 0.670；Austin AUC 0.776；合成募款 AUC 0.7236（第 8 輪）／媒合 0.6211 須標 pipeline check
 - [ ] 成本圖卡：`docs/cost-model.md` 算式摘要（變動約 US$0.032、含網域約 US$1.03／1,000 人／月）
 - [ ] 封面圖 `docs/assets/cover.png`（注意：舊圖若含舊 AUC 數字須重做）
 - [ ] 旁白錄音或 TTS（英文、正常語速）＋英文字幕（依上表時間軸）
