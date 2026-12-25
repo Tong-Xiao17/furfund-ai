@@ -2,7 +2,7 @@
 
 **Live demo:** https://tong-xiao17.github.io/furfund-ai/
 **Code:** https://github.com/Tong-Xiao17/furfund-ai
-**Notebook:** https://www.kaggle.com/code/rosanaaa/furfund-ai-reproducible-ml-notebook
+**Notebook:** https://www.kaggle.com/code/rosanaaa/furfund-ai-petfinder-real-data-validation
 **Video:** (3-minute walkthrough, link to be added before submission)
 
 ## The problem
@@ -12,8 +12,8 @@ visitor to a campaign page sees the same generic ask — the same amount,
 the same text — whether they are a first-time visitor on a phone or a
 returning donor who adopted last year. Generic asks convert poorly, and
 shelters have no staff to run experiments. Meanwhile, 49.7% of historical
-PetFinder.my listings in our validation data waited more than 30 days to
-be adopted, or never were. Those long-stay animals are exactly the ones
+PetFinder.my listings in our validation data were not adopted within
+30 days. Those long-stay animals are exactly the ones
 fundraising should target first — but a generic ask cannot tell who they
 are. Potential adopters face the mirror problem: long lists of animals
 with no guidance on which one fits their home, schedule, experience, or
@@ -50,7 +50,7 @@ The matching engine — also a clearly labelled synthetic-data prototype
 with a fictional catalog — asks about housing, activity, experience,
 allergies, and hours alone. Hard constraints exclude unsuitable animals
 first, with reasons; the rest are ranked by a learned match score with
-explanations the adopter can trust and correct. Combining the ranking
+the main reasons shown for each animal. Combining the ranking
 with the animal-side adoptability prior validated below, and feeding
 successful matches back into fundraising, are planned, not yet built.
 
@@ -64,7 +64,7 @@ hosted on Kaggle); (2) City of Austin Animal Center intakes and
 outcomes, public open data (42,196 matched dog/cat records).
 
 **Long-stay risk (fundraising targeting).** Predicting
-AdoptionSpeed ≥ 3 (adopted after 30 days or never; base rate 49.7%)
+AdoptionSpeed ≥ 3 (not adopted within 30 days; base rate 49.7%)
 from listing-time features — age, fee, photo/video count, description
 length, vaccination/sterilisation/health, size, breed and colour
 groups — an ensemble of L2 logistic regression and gradient boosting
