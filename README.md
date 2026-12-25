@@ -1,7 +1,7 @@
 # PetFinder.my AI Fur Good — 規劃（2026-12-22 第一輪）
 
 - 狀態：已加入 Kaggle 並接受規則；提交期限 2027-03-01 07:59 GMT+8
-- 卡點：Kaggle 身分驗證未完成，須 Rosana 本人處理（助理不代填證件）
+- Kaggle 身分驗證已由 Rosana 本人完成（2026-12-24）；尚未提交比賽
 - 交付物：可實測數位募款系統、公開可重現且含真實 ML 的 Notebook、
   Writeup（約 1,500 字）、約 3 分鐘影片
 - 禁止：抓取 PetFinder.my 站台／App／API、複製即時領養清單
@@ -43,7 +43,7 @@
 - 產品名暫定 FurFund AI：ML 依急迫性、醫療需求、故事/照片品質、社會證明、捐款者親和度等，預測捐款轉換率並選期望值最高的建議金額與文案版。
 - 前端：`app/index.html`；後端：`app/server.py`（Python 標準函式庫，`python3 app/server.py 8765`）。
 - API：`/api/health`、`/api/campaigns`、`/api/recommend`、`/api/donate`；付款僅模擬，不真收款。
-- ML：`ml/model.py` 以固定種子合成 6,000 筆 session，logistic regression＋交互作用；80/20 holdout AUC 0.7276、log loss 0.5945、Brier 0.2033、top-decile lift 1.99。資料為合成原型資料，未抓取 PetFinder.my、未複製即時清單，指標不代表真實募款提升。
+- ML：`ml/model.py` 以固定種子合成 6,000 筆 session，logistic regression＋交互作用；80/20 holdout AUC 0.7276（此為舊版數字，已被 2026-12-25 第 8 輪新模型取代：AUC 0.7236、log loss 0.4542、Brier 0.1468、top-decile lift 2.154，合成資料、含捐款者類型假設敏感度）。資料為合成原型資料，未抓取 PetFinder.my、未複製即時清單，指標不代表真實募款提升。
 - Notebook：`notebook/furfund-ai.ipynb`（自包含合成資料、訓練、驗證、推薦與限制）。
 - 文件：`docs/writeup-outline.md`、`docs/demo-script.md`。
 - 驗證：`python3 tests/test_api.py` 通過 health、campaigns、模擬捐款。
@@ -56,7 +56,7 @@
 - 尚未完成不變：公開部署、公開 Notebook/GitHub、封面截圖、3 分鐘影片、正式 Writeup、Kaggle 身分驗證（Rosana 本人）、真實合規資料校準。未正式提交、未付款。
 
 ## 2026-12-24 每日排程：Writeup 草稿 v1
-- 新增 docs/writeup-draft.md：英文正式草稿，正文約 866 字（上限 1,500，留空間給部署與影片連結），含問題、雙引擎產品、合成資料模型指標（募款 AUC 0.7276、媒合 AUC 0.6211，明確標示僅驗證管線非真實提升）、影響與單位經濟、限制與下一步。
+- 新增 docs/writeup-draft.md：英文正式草稿，正文約 866 字（上限 1,500，留空間給部署與影片連結），含問題、雙引擎產品、合成資料模型指標（當時募款 AUC 0.7276，已被第 8 輪 0.7236 取代；媒合 AUC 0.6211，明確標示僅驗證管線非真實提升）、影響與單位經濟、限制與下一步。
 - tests/test_api.py 與 tests/test_match.py 本輪重跑皆通過，指標與先前一致。
 - 尚未完成不變：公開部署、公開 Notebook/GitHub、封面截圖、3 分鐘影片、Kaggle 身分驗證（Rosana 本人）、真實合規資料校準。未正式提交、未付款、未抓取 PetFinder.my。
 
@@ -84,8 +84,9 @@
   `docs/feature-status-table.md`、成本算式 `docs/cost-model.md`
   （變動約 US$0.032、含網域約 US$1.03／1,000 人／月，對照 US$5 上限）。
 - Writeup `docs/writeup-final.md` 全文 1,390 字（上限 1,500）。
-- Notebook 私人副本在 Kaggle 從頭跑通（合成 0.7276、PetFinder 0.6779、
-  Austin 0.7757）；公開網站/GitHub/公開 Notebook 未更新，等 Rosana 同意。
+- Notebook 私人副本在 Kaggle 從頭跑通（當時合成 0.7276、PetFinder 0.6779、
+  Austin 0.7757）；其後公開網站/GitHub 已同步至第 8 輪（2026-12-25），
+  公開 Notebook 合成段仍為舊版，待第 9 輪發布包同意後更新。
 
 ## 2026-12-25 第 4 輪（本機準備發布包，未發布、未提交）
 - GitHub 現況釐清：本機專案目錄不是 git repo；遠端 main 最新為
@@ -99,3 +100,16 @@
   GitHub Pages 無後端也能評分）；封面圖與指標圖重做為
   0.678／0.670／n=14,993。以上皆未推送、未同步公開版。
 - 錄影步驟：`docs/recording-steps-round4.md`。
+
+## 2026-12-25 第 8 輪（已公開）與第 9 輪（本機準備，未發布）
+- 第 8 輪修正建議金額永遠 RM120：合成生成器加入明寫的假設價格敏感度
+  （首次訪客對高金額較敏感、回訪捐款者較能接受高金額；係數是假設、
+  不是真實發現），公開頁第二區加捐款者類型選單。合成 holdout
+  AUC 0.7236、log loss 0.4542（基準 0.5079）；首次訪客三卡
+  RM50／RM80／RM50，回訪者三卡皆 RM120（新模型計算值）。
+  Writeup 已同步（AUC 0.724、合成示範說明），字數 1,454。
+- 第 9 輪清掉公開面舊數字：證據 JSON、錄影步驟、功能對照表、
+  影片稿清單、Notebook 合成段與本 README 的舊 AUC 0.7276／
+  RM120／43.5% 等改為現行值或標明已被取代，見
+  `docs/release-package-round9.md`。未發布、未提交比賽；
+  影片連結維持待補。
