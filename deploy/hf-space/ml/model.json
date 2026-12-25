@@ -9,35 +9,91 @@
     "ask_amount_rm",
     "channel_social",
     "weekend",
-    "senior_animal"
+    "senior_animal",
+    "returning_donor"
   ],
   "weights": [
-    -0.9064428537102366,
-    0.2864175402589053,
-    0.07533144073888606,
-    0.058589759031505026,
-    0.00758980119105815,
-    0.058711706232154215,
-    0.36042032533600343,
-    -0.8523719729542951,
-    0.06186078674547725,
-    0.15536792613915826,
-    0.24869166783975855,
-    0.47349962784058175,
-    0.30737052494130274,
-    0.332642054050566
+    -3.976024816688349,
+    1.5727742483004679,
+    0.07662989548830659,
+    0.6809410333309966,
+    0.605711507043328,
+    0.5998129476569807,
+    2.245271747433866,
+    -3.9304853949058356,
+    0.30513350201504263,
+    0.17789801098015287,
+    0.5094833949209105,
+    0.3073501722720972,
+    -1.3282745881732132,
+    0.6326555037661402,
+    0.947078479358337,
+    1.29325268052011,
+    2.4175672654804194
   ],
   "metrics": {
     "data_source": "synthetic generator in ml/model.py; no PetFinder.my data",
+    "assumptions": {
+      "returning_donor_share": 0.35,
+      "ask_sensitivity_per_rm_base": 0.04,
+      "ask_sensitivity_reduction_per_affinity": 0.02,
+      "ask_sensitivity_reduction_returning_donor": 0.015,
+      "returning_donor_logit_bonus": 0.25,
+      "note": "Assumed synthetic-data coefficients, not estimated from real donors."
+    },
     "n": 6000,
     "train_n": 4800,
     "test_n": 1200,
-    "positive_rate": 0.329,
-    "auc": 0.7276,
+    "positive_rate": 0.2165,
+    "auc": 0.7236,
     "baseline_auc": 0.5,
-    "log_loss": 0.5945,
-    "baseline_log_loss": 0.6318,
-    "brier": 0.2033,
-    "top_decile_lift": 1.99
+    "log_loss": 0.4542,
+    "baseline_log_loss": 0.5079,
+    "brier": 0.1468,
+    "top_decile_lift": 2.154,
+    "expected_value_vs_fixed_rm30": {
+      "data_source": "synthetic generator in ml/model.py; model-predicted, not real donations",
+      "n": 20000,
+      "seed": 20251225,
+      "all": {
+        "n": 20000,
+        "recommended_mean_expected_value_rm": 8.829,
+        "fixed_rm30_mean_expected_value_rm": 6.433,
+        "recommended_ask_distribution": {
+          "10": 0,
+          "20": 0,
+          "30": 6978,
+          "50": 8483,
+          "80": 3046,
+          "120": 1493
+        }
+      },
+      "first_time_visitor": {
+        "n": 13078,
+        "recommended_mean_expected_value_rm": 5.758,
+        "fixed_rm30_mean_expected_value_rm": 5.266,
+        "recommended_ask_distribution": {
+          "10": 0,
+          "20": 0,
+          "30": 6978,
+          "50": 5733,
+          "80": 367,
+          "120": 0
+        }
+      },
+      "returning_donor": {
+        "n": 6922,
+        "recommended_mean_expected_value_rm": 14.632,
+        "fixed_rm30_mean_expected_value_rm": 8.637,
+        "recommended_ask_distribution": {
+          "10": 0,
+          "20": 0,
+          "30": 0,
+          "50": 2750,
+          "80": 2679,
+          "120": 1493
+        }
+      }
+    }
   }
 }
