@@ -8,6 +8,7 @@ fundraising priority order. Donation-ask (ml/model.py) and adoption-match
 response and on the page.
 """
 import json, sys
+from urllib.parse import urlparse, parse_qs
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]; sys.path.insert(0,str(ROOT))
@@ -31,10 +32,13 @@ CAMPAIGNS=[
 DONATIONS=[]
 SYNTHETIC_NOTICE=("Synthetic-data prototype (pipeline check only); "
                   "not validated on real donor/adopter outcomes.")
-def campaign_view(c):
+def campaign_view(c,donor_type='first_time'):
  x=dict(c)
  x['longstay']=score_longstay(LONGSTAY_MODEL,c['animal_profile'])
- x['recommendation']=recommend(W,c['features'])
+ # Fundraising order stays long-stay risk only; donor type changes the
+ # synthetic prototype's suggested ask, never the order.
+ features=dict(c['features']); features['donor_type']=donor_type
+ x['recommendation']=recommend(W,features)
  x['recommendation']['data_notice']=SYNTHETIC_NOTICE
  return x
 class H(BaseHTTPRequestHandler):
@@ -47,12 +51,14 @@ class H(BaseHTTPRequestHandler):
     'primary_model':{'name':'long-stay risk','validation':LONGSTAY_MODEL.get('validation'),
                      'trained_on':LONGSTAY_MODEL.get('trained_on')},
     'synthetic_prototypes':{'donation_ask':MODEL['metrics'],'adoption_match':MATCH_MODEL['metrics']}})
-  if self.path=='/api/campaigns':
-   out=[campaign_view(c) for c in CAMPAIGNS]
+  if urlparse(self.path).path=='/api/campaigns':
+   donor_type=parse_qs(urlparse(self.path).query).get('donor_type',['first_time'])[0]
+   if donor_type not in ('first_time','returning'): donor_type='first_time'
+   out=[campaign_view(c,donor_type) for c in CAMPAIGNS]
    # Fundraising priority order is decided by the real-data long-stay model.
    out.sort(key=lambda c:c['longstay']['longstay_risk'],reverse=True)
    for i,c in enumerate(out): c['fundraising_priority_rank']=i+1
-   return self.send_json({'campaigns':out,
+   return self.send_json({'campaigns':out,'donor_type':donor_type,
     'priority_basis':'Sorted by long-stay risk (real historical PetFinder.my data model), highest first.',
     'data_notice':'Fictional demo campaigns. Long-stay risk is a real-data model; donation-ask amounts are a synthetic-data prototype.'})
   if self.path=='/api/longstay/options':
@@ -72,6 +78,8 @@ class H(BaseHTTPRequestHandler):
    return self.send_json(score_longstay(LONGSTAY_MODEL,data))
   if self.path=='/api/recommend':
    features={f:float(data.get(f,0)) for f in FEATURES if f!='ask_amount_rm'}
+   if data.get('donor_type') in ('first_time','returning'):
+    features['donor_type']=data['donor_type']
    out=recommend(W,features); out['data_notice']=SYNTHETIC_NOTICE
    return self.send_json(out)
   if self.path=='/api/match':
