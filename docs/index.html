@@ -56,6 +56,13 @@ compatibility still need pilot A/B testing.</p>
 asks reach the animals most likely to wait. Suggested amounts come from the
 synthetic-data donation prototype (pipeline check only). Checkout is simulated;
 production must disclose platform and payment fees before donating.</p>
+<label>Donor type (synthetic-data prototype: first-time visitors are assumed
+more sensitive to high asks than returning donors; switching changes the
+suggested amount, never the fundraising order)
+<select id="donor_type" onchange="loadCampaigns()">
+<option value="first_time">First-time visitor</option>
+<option value="returning">Returning donor</option>
+</select></label>
 <div id="cards" class="grid"></div><p id="msg" aria-live="polite"></p>
 </section>
 
@@ -146,14 +153,34 @@ function scoreLongstay(){
 }
 // Campaigns: order by real-data long-stay risk; ask amounts are the synthetic prototype's.
 const CAMPAIGNS=[
- {id:"demo-milo",animal:"Milo (fictional demo)",need:"Emergency vet care",goal:1800,raised:1240,ask:120,conv:43.5,
+ {id:"demo-milo",animal:"Milo (fictional demo)",need:"Emergency vet care",goal:1800,raised:1240,donor:{urgency:.9,medical_need:.95,story_quality:.82,photo_quality:.78,social_proof:.45,donor_affinity:.65,channel_social:1,weekend:0,senior_animal:0},
   profile:{species:"cat",age_months:24,fee_rm:0,photo_amt:3,video_amt:0,description:"Milo needs urgent surgery and a quiet foster home.",gender:"male",vaccinated:"yes",sterilized:"yes",health:"minor",maturity_size:"small",fur_length:"short",color:"orange",quantity:1}},
- {id:"demo-luna",animal:"Luna (fictional demo)",need:"Food and vaccination",goal:900,raised:610,ask:120,conv:34.5,
+ {id:"demo-luna",animal:"Luna (fictional demo)",need:"Food and vaccination",goal:900,raised:610,donor:{urgency:.45,medical_need:.35,story_quality:.9,photo_quality:.88,social_proof:.7,donor_affinity:.55,channel_social:1,weekend:1,senior_animal:0},
   profile:{species:"dog",age_months:12,fee_rm:100,photo_amt:6,video_amt:1,description:"Luna is a cheerful young dog who loves people, walks, and learning new tricks every day!",gender:"female",vaccinated:"yes",sterilized:"yes",health:"healthy",maturity_size:"medium",fur_length:"short",color:"Brown",quantity:1}},
- {id:"demo-bao",animal:"Bao (fictional demo)",need:"Senior care and medication",goal:1500,raised:430,ask:120,conv:38.4,
+ {id:"demo-bao",animal:"Bao (fictional demo)",need:"Senior care and medication",goal:1500,raised:430,donor:{urgency:.7,medical_need:.8,story_quality:.72,photo_quality:.66,social_proof:.25,donor_affinity:.5,channel_social:0,weekend:0,senior_animal:1},
   profile:{species:"dog",age_months:108,fee_rm:0,photo_amt:2,video_amt:0,description:"Bao is a senior dog on daily medication.",gender:"male",vaccinated:"yes",sterilized:"yes",health:"minor",maturity_size:"large",fur_length:"medium",color:"Black",quantity:1}}];
+// Donation-ask model weights exported from ml/model.json (synthetic-data
+// prototype; assumed price sensitivity: first-time visitors more sensitive
+// to high asks than returning donors -- an assumption, not a real finding).
+const DW=[-3.976025, 1.572774, 0.07663, 0.680941, 0.605712, 0.599813, 2.245272, -3.930485, 0.305134, 0.177898, 0.509483, 0.30735, -1.328275, 0.632656, 0.947078, 1.293253, 2.417567];
+function recommendAsk(donor,donorType){
+ const returning=donorType==="returning"?1:0;let best=null;
+ for(const ask of [10,20,30,50,80,120]){
+  const x=[donor.urgency,donor.medical_need,donor.story_quality,donor.photo_quality,
+   donor.social_proof,donor.donor_affinity,ask/100,donor.channel_social,donor.weekend,
+   donor.senior_animal,returning,donor.urgency*donor.donor_affinity,
+   donor.story_quality*donor.photo_quality,donor.urgency*donor.medical_need,
+   (ask/100)*returning,(ask/100)*donor.donor_affinity];
+  let logit=DW[0];x.forEach((v,i)=>logit+=DW[i+1]*v);
+  const prob=1/(1+Math.exp(-logit)),ev=prob*ask;
+  if(!best||ev>best.ev)best={ask,prob,ev};
+ }
+ return best;
+}
 function loadCampaigns(){
- const scored=CAMPAIGNS.map(c=>({...c,ls:scoreAnimal(c.profile)})).sort((a,b)=>b.ls.risk-a.ls.risk);
+ const donorType=$('donor_type').value;
+ const scored=CAMPAIGNS.map(c=>({...c,ls:scoreAnimal(c.profile),rec:recommendAsk(c.donor,donorType)}))
+  .sort((a,b)=>b.ls.risk-a.ls.risk);
  $('cards').innerHTML=scored.map((c,i)=>{const pct=Math.round(c.raised/c.goal*100);
   return '<article class="card" style="margin-top:0"><span class="tag real">Priority #'+(i+1)+'</span>'
   +'<span class="tag">'+Math.round(c.ls.risk*100)+'% long-stay risk</span>'
@@ -161,8 +188,9 @@ function loadCampaigns(){
   +'<p class="note">Why this priority: '+c.ls.raises.join('; ')+'</p>'
   +'<div class="bar"><div class="fill" style="width:'+pct+'%"></div></div>'
   +'<p>RM '+c.raised+' of RM '+c.goal+' ('+pct+'%)</p>'
-  +'<p><b>Suggested ask: RM '+c.ask+'</b> (synthetic-data prototype)<br>Predicted conversion '+c.conv+'%</p>'
-  +'<button onclick="donate('+c.ask+')">Donate RM '+c.ask+' (demo)</button></article>'}).join('');
+  +'<p><b>Suggested ask: RM '+c.rec.ask+'</b> (synthetic-data prototype)<br>'
+  +'Predicted conversion '+(c.rec.prob*100).toFixed(1)+'% (synthetic data), expected value RM '+c.rec.ev.toFixed(2)+'</p>'
+  +'<button onclick="donate('+c.rec.ask+')">Donate RM '+c.rec.ask+' (demo)</button></article>'}).join('');
 }
 function donate(amount){$('msg').textContent='Simulated donation of RM '+amount+' complete. No real payment was processed; production must disclose platform and payment fees before donating.'}
 // Adoption matching: synthetic-data prototype weights from ml/match_model.json.
