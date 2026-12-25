@@ -2,7 +2,7 @@
 
 **Live demo:** https://tong-xiao17.github.io/furfund-ai/
 **Code:** https://github.com/Tong-Xiao17/furfund-ai
-**Notebook:** https://www.kaggle.com/code/rosanaaa/furfund-ai-synthetic-data-demo
+**Notebook:** https://www.kaggle.com/code/rosanaaa/furfund-ai-synthetic-data-demo (待換：公開 Notebook 仍是舊版，新版換上後更新此連結)
 **Video:** (3-minute walkthrough, link to be added before submission)
 
 ## The problem
