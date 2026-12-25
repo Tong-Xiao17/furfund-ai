@@ -3,7 +3,7 @@
 Trained on the Kaggle-hosted historical PetFinder.my Adoption Prediction
 starter data mounted by the AI Fur Good competition (14,993 labelled
 profiles; rules B.6 permit historical PetFinder.my datasets hosted on
-Kaggle). Target: AdoptionSpeed >= 3 (adopted after 30 days, or never).
+Kaggle). Target: AdoptionSpeed >= 3 (not adopted within 30 days).
 Training/export runs on Kaggle (ml/train_longstay_kaggle.py) because the
 data file is only mounted there and is never redistributed in this repo;
 the exported logistic-regression weights live in ml/longstay_model.json.
@@ -26,35 +26,61 @@ FEATURES = [
     "quantity_log", "age_x_dog", "photo_x_desc",
 ]
 
-# (label when contribution raises risk, label when it lowers risk)
-REASON_LABELS = {
-    "age_months_log": ("older animals wait longer", "young age helps adoption"),
-    "fee_log": ("higher adoption fee", "low or no adoption fee"),
-    "photo_amt": ("few photos on the listing", "plenty of photos on the listing"),
-    "video_amt": ("video profile associated with longer stays", "video profile associated with faster adoption"),
-    "desc_words_log": ("short description", "detailed description"),
-    "desc_has_exclaim": ("description tone", "engaging description tone"),
-    "is_dog": ("dogs wait longer than cats in this data",
-               "cats are adopted faster in this data"),
-    "is_male": ("gender profile associated with longer stays",
-                "gender profile associated with faster adoption"),
-    "vaccinated_yes": ("vaccination profile associated with longer stays",
-                       "vaccination profile associated with faster adoption"),
-    "sterilized_yes": ("sterilisation profile associated with longer stays",
-                       "sterilisation profile associated with faster adoption"),
-    "healthy": ("health profile associated with longer stays",
-                "health profile associated with faster adoption"),
-    "size_large": ("size profile associated with longer stays",
-                   "size profile associated with faster adoption"),
-    "fur_long": ("long fur needs more grooming", "shorter fur, easier care"),
-    "color_black": ("black coat is overlooked in listings",
-                    "coat colour is not a barrier here"),
-    "quantity_log": ("listed as a group, harder to place",
-                     "single-animal listing"),
-    "age_x_dog": ("age and species combination associated with longer stays", "age and species combination associated with faster adoption"),
-    "photo_x_desc": ("photos and description together are thin",
-                     "photos plus description tell the story well"),
-}
+# Reason text is built from the animal's actual input value, never from an
+# assumed direction: several weights run opposite to intuition (e.g. is_dog
+# and photo_x_desc), so a fixed "raising/lowering" label pair cited the
+# wrong species / listing quality. Continuous features are described
+# relative to the typical (mean) listing, binary features by their actual
+# state, and the association direction comes from the signed contribution.
+# Interaction terms (age_x_dog, photo_x_desc) and the duplicate color_black
+# main effect still affect the score but are not cited as standalone
+# reasons, because no single-input wording matches them honestly.
+_NOT_CITED = {"age_x_dog", "photo_x_desc", "color_black"}
+
+
+def _reason_text(name: str, value: float, mean: float, raises: bool) -> str:
+    if name == "age_months_log":
+        state = ("age above the typical listing age" if value >= mean
+                 else "age below the typical listing age")
+    elif name == "fee_log":
+        state = ("adoption fee above the typical listing" if value >= mean
+                 else "adoption fee below the typical listing")
+    elif name == "photo_amt":
+        state = ("more photos than a typical listing" if value >= mean
+                 else "fewer photos than a typical listing")
+    elif name == "video_amt":
+        state = "video on the listing" if value > 0 else "no video on the listing"
+    elif name == "desc_words_log":
+        state = ("description longer than a typical listing" if value >= mean
+                 else "description shorter than a typical listing")
+    elif name == "desc_has_exclaim":
+        state = ("exclamation in the description" if value > 0
+                 else "no exclamation in the description")
+    elif name == "is_dog":
+        state = "dog profile" if value > 0 else "cat profile"
+    elif name == "is_male":
+        state = "male profile" if value > 0 else "female profile"
+    elif name == "vaccinated_yes":
+        state = "recorded as vaccinated" if value > 0 else "not recorded as vaccinated"
+    elif name == "sterilized_yes":
+        state = "recorded as sterilised" if value > 0 else "not recorded as sterilised"
+    elif name == "healthy":
+        state = "recorded as healthy" if value > 0 else "not recorded as fully healthy"
+    elif name == "size_large":
+        state = "large size" if value > 0 else "not large size"
+    elif name == "fur_long":
+        state = "long fur" if value > 0 else "fur not recorded as long"
+    elif name == "quantity_log":
+        state = "listed as a group" if value > 0.7 else "single-animal listing"
+    elif name.startswith("breed="):
+        state = f"breed ({name.split('=', 1)[1]})"
+    elif name.startswith("color="):
+        state = f"coat colour ({name.split('=', 1)[1]})"
+    else:
+        state = name
+    direction = ("associated with longer stays" if raises
+                 else "associated with faster adoption")
+    return f"{state} — {direction} in this historical data"
 
 
 def _num(value, default=0.0):
@@ -124,29 +150,25 @@ def score_longstay(model: dict, animal: dict) -> dict:
     logit = w[0] + sum(w[i + 1] * z[i] for i in range(len(names)))
     risk = 1.0 / (1.0 + math.exp(-logit))
     contributions = sorted(
-        ((names[i], w[i + 1] * z[i]) for i in range(len(names))
-         # Never cite a breed/colour category the animal does not have.
-         if not (names[i].startswith(("breed=", "color=")) and x[i] == 0)),
+        ((names[i], w[i + 1] * z[i], x[i], mu[i]) for i in range(len(names))
+         # Never cite a breed/colour category the animal does not have,
+         # and never cite interaction/duplicate terms as standalone reasons.
+         if names[i] not in _NOT_CITED
+         and not (names[i].startswith(("breed=", "color=")) and x[i] == 0)),
         key=lambda kv: kv[1], reverse=True)
-    def label(name, idx):
-        if name in REASON_LABELS:
-            return REASON_LABELS[name][idx]
-        kind, _, value = name.partition("=")
-        return (f"{kind} ({value}) associated with longer stays"
-                if idx == 0 else
-                f"{kind} ({value}) associated with faster adoption")
     raises = [{"feature": name, "contribution": round(val, 3),
-               "reason": label(name, 0)}
-              for name, val in contributions if val > 0.02][:3]
+               "reason": _reason_text(name, value, mean, True)}
+              for name, val, value, mean in contributions if val > 0.02][:3]
     lowers = [{"feature": name, "contribution": round(val, 3),
-               "reason": label(name, 1)}
-              for name, val in reversed(contributions) if val < -0.02][:2]
+               "reason": _reason_text(name, value, mean, False)}
+              for name, val, value, mean in reversed(contributions)
+              if val < -0.02][:2]
     band = "high" if risk >= 0.65 else "medium" if risk >= 0.45 else "lower"
     return {
         "longstay_risk": round(risk, 4),
         "risk_band": band,
-        "meaning": "Estimated probability this animal waits more than "
-                   "30 days to be adopted (or is not adopted), based on "
+        "meaning": "Estimated probability this animal is not adopted "
+                   "within 30 days, based on "
                    "historical PetFinder.my listings.",
         "reasons_raising_risk": raises,
         "reasons_lowering_risk": lowers,
