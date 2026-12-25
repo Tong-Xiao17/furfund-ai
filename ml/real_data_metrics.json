@@ -64,59 +64,59 @@
     "n_matched": 42196,
     "target": "outcome_type == Adoption",
     "cv_fold_aucs": [
-      0.7713,
-      0.7697,
       0.7732,
-      0.7815,
-      0.7721
+      0.7671,
+      0.7809,
+      0.7827,
+      0.7766
     ],
     "model_oof": {
-      "auc": 0.7733,
-      "log_loss": 0.5585,
-      "brier": 0.1877,
-      "top_decile_lift": 1.488,
-      "positive_rate": 0.6039
+      "auc": 0.7757,
+      "log_loss": 0.5563,
+      "brier": 0.1868,
+      "top_decile_lift": 1.494,
+      "positive_rate": 0.605
     },
     "component_aucs": {
-      "logreg_auc": 0.756,
-      "gbm_auc": 0.7797
+      "logreg_auc": 0.7566,
+      "gbm_auc": 0.7837
     },
-    "baseline_prevalence_log_loss": 0.6714,
-    "median_los_days": 9.3,
+    "baseline_prevalence_log_loss": 0.6709,
+    "median_los_days": 9.2,
     "los_days_by_pred_quintile_low_to_high": [
-      16.3,
-      25.0,
-      35.1,
-      30.6,
-      26.8
+      15.8,
+      24.1,
+      33.8,
+      29.2,
+      26.4
     ],
     "adoption_rate_by_pred_quintile_low_to_high": [
-      0.214,
-      0.528,
-      0.638,
-      0.755,
-      0.885
+      0.211,
+      0.53,
+      0.641,
+      0.751,
+      0.892
     ],
     "subgroups": {
       "dog": {
         "n": 21001,
-        "positive_rate": 0.5778,
-        "auc": 0.7352
+        "positive_rate": 0.5794,
+        "auc": 0.7368
       },
       "cat": {
         "n": 21195,
-        "positive_rate": 0.6297,
-        "auc": 0.8076
+        "positive_rate": 0.6303,
+        "auc": 0.8112
       },
       "senior_age>96m": {
         "n": 1566,
-        "positive_rate": 0.341,
-        "auc": 0.7282
+        "positive_rate": 0.3397,
+        "auc": 0.7312
       },
       "black_coat": {
         "n": 13173,
-        "positive_rate": 0.6037,
-        "auc": 0.7714
+        "positive_rate": 0.6047,
+        "auc": 0.7729
       }
     },
     "features": [
@@ -149,7 +149,8 @@
       "intake_type=Abandoned",
       "intake_type=Euthanasia Request",
       "intake_type=Wildlife"
-    ]
+    ],
+    "run": "Kaggle kernel rosanaaa/furfund-ai-round3-test v3, 2026-12-25, fresh Socrata download"
   },
   "honesty_note": "Real-data proxies validate long-stay targeting and animal-side adoptability. Donor conversion and adopter-animal compatibility still require pilot first-party data + A/B tests."
 }
